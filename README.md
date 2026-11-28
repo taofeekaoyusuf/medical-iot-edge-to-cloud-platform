@@ -2,12 +2,13 @@
 
 A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
 
-**Status: Stage 3 foundations implemented.** Python service scaffolds, strict telemetry validation and a bounded MQTT feasibility harness are runnable; domain services are not implemented yet. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
+**Status: Stage 4 device identity implemented locally.** The registry now persists registrations, issues constrained certificates and enforces mutual TLS/topic permissions with tested rotation and revocation. Telemetry processing and the full simulator remain future stages. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
 
 ## Read the design
 
 | Document | What it explains |
 |---|---|
+| [Device identity and certificates](docs/registry.md) | Stage 4 setup, administration, rotation and revocation |
 | [Local development](docs/development.md) | Setup, checks, service scaffolds and MQTT experiment |
 | [MQTT evidence](docs/evidence/mqtt-feasibility.md) | Measured 10/100/1,000-client results and limits |
 | [Implementation plan](tasks/plan.md) | Stages, tools, reasons, dependencies, and approval gates |
@@ -31,11 +32,13 @@ Install the locked development environment and run the local checks:
 uv sync --locked
 make lint
 make test-unit
+make registry-up
 make broker-up
 make test
 make broker-down
+make registry-down
 ```
 
-See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. The broker harness is deliberately loopback-only and has no device TLS/ACLs yet. Architecture diagrams describe the eventual platform, not completed capabilities.
+See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 4 and later stages require new permission.
+The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 5 and later stages require new permission.

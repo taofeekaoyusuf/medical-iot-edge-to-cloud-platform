@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation and Stage 3 (T01–T03) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03) and Stage 4 (T04–T05) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -54,7 +54,7 @@ Stage 2 documentation and Stage 3 (T01–T03) are complete. Later implementation
 
 ## T04: Device registration slice
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 4.
 
 **Reason:** Persist identities and provisioning operations with explicit lifecycle states.
 
@@ -68,7 +68,7 @@ Stage 2 documentation and Stage 3 (T01–T03) are complete. Later implementation
 
 ## T05: Certificate and ACL lifecycle
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 4.
 
 **Reason:** Bind every device to its topics and demonstrate disable behavior.
 
@@ -372,3 +372,7 @@ Checked 16 project Markdown files for local-link targets and balanced code fence
 Foundation: initial eight failing tests, then eight passing tests and a successful wheel/sdist build. Event contracts: initial 67 failing cases, then 67 passing cases. MQTT: initial two failing replay tests and eleven failing limit/profile cases; all subsequently passed against the isolated broker. Full suite: 88 passed (no skips). A fresh non-editable install in a separate environment also passed all 88 tests with an unchanged uv.lock. Ruff lint/format checks and wheel/sdist build passed. The temporary test broker and its network were removed after verification. No test is skipped in the full suite.
 
 See [development](../docs/development.md) and [MQTT evidence](../docs/evidence/mqtt-feasibility.md). Source spooling, persisted deduplication and authenticated device identities are not implemented by these feasibility tests.
+
+## Stage 4 verification record
+
+The existing uncommitted Stage 4 registry/PKI work was preserved and extended. API tests failed against the stub before implementation. Real TLS tests exposed missing authority key identifiers; the new regression test failed before the profile was corrected. All 28 Stage 4 tests subsequently passed in the full regression run, including database restart, idempotency races, injected broker-apply failure, topic isolation, credential rotation, live-session disable, invalid certificate rejection, hostname verification and limited database-role enforcement and prevention of MQTT client-ID spoofing. Final full-suite/build/audit results are recorded in [Stage 4 evidence](../docs/evidence/stage4-identity.md).

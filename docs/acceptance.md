@@ -55,4 +55,4 @@ Before deployment approval: choose provider, region, queue durability, broker av
 
 ## Verification status
 
-Stage 3 adds executable contract tests supporting part of AC-02, and small plaintext MQTT replay/connection experiments. These do not complete any full-platform AC-01 through AC-18 gate. Cloud runtime gates remain NOT RUN. Review [MQTT evidence](evidence/mqtt-feasibility.md) and [tasks/todo.md](../tasks/todo.md) for the precise completed scope.
+Stage 3 adds executable contract tests supporting part of AC-02, and small plaintext MQTT replay/connection experiments. These do not complete any full-platform AC-01 through AC-18 gate. Stage 4 additionally verifies local registration persistence, certificate/ACL isolation, immediate rotation/revocation and runtime database permissions; see [identity evidence](evidence/stage4-identity.md). Public OIDC and full fleet acceptance remain incomplete. Cloud runtime gates remain NOT RUN. Review [MQTT evidence](evidence/mqtt-feasibility.md) and [tasks/todo.md](../tasks/todo.md) for the precise completed scope.

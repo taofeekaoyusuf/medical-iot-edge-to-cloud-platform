@@ -1,6 +1,6 @@
 # Stage 3 local development
 
-Stage 3 implements a Python foundation, six named process scaffolds, strict telemetry validators and a capped MQTT experiment. Device registration, authenticated device connections, persistent telemetry, production simulator, health rules, notifications and the application API are not implemented yet.
+Stage 3 implements a Python foundation, six named process scaffolds, strict telemetry validators and a capped MQTT experiment. Stage 4 now adds [device registration and mutual TLS](registry.md). Persistent telemetry, the production simulator, health rules, notifications and the public application API remain future work.
 
 ## Setup and verification
 
@@ -10,14 +10,16 @@ Prerequisites: uv, Python 3.14.7 (recorded in `.python-version`), Docker Desktop
 uv sync --locked
 make lint
 make test-unit
+make registry-up
 make broker-up
 make test
 make experiment
 make broker-down
+make registry-down
 make build
 ```
 
-Run from this repository's root. `make test-unit` explicitly deselects the MQTT integration tests; it is not the full acceptance check. `make test` runs every test and fails if the broker is absent. Use `make broker-down` after failures as well; no other project's containers or volumes are stopped. The test harness has no persistent volume, so its sessions disappear when removed.
+Run from this repository's root. `make test-unit` explicitly deselects the MQTT and registry infrastructure tests; it is not the full acceptance check. `make test` runs every test and fails if either required harness is absent. Use `make broker-down` after failures as well; no other project's containers or volumes are stopped. The test harness has no persistent volume, so its sessions disappear when removed.
 
 The experiment broker is digest-pinned Mosquitto 2.0.22, exposed only at `127.0.0.1:18883`, with a 256 MiB container memory limit and one CPU. It deliberately permits anonymous plaintext traffic for protocol feasibility only. This is not a deployable device-authentication configuration. Stage 4 will add a separate TLS/certificate/ACL design implementation. Do not expose this harness on a public interface.
 
@@ -29,7 +31,7 @@ The experiment broker is digest-pinned Mosquitto 2.0.22, exposed only at `127.0.
 MEDICAL_IOT_SERVICE=api uv run --locked uvicorn medical_iot.service:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-`/health/live` returns 200 and the selected service name. `/health/ready` deliberately returns 503 with `domain_service_not_implemented`. There are no domain routes or workers. An invalid service name fails startup instead of silently selecting another service. The `MEDICAL_IOT_SERVICE` environment value selects a scaffold; it is not authorization.
+`/health/live` returns 200 and the selected service name. `/health/ready` deliberately returns 503 with `domain_service_not_implemented`. This generic factory still contains no domain routes or workers. The implemented Stage 4 registry uses the separate `medical_iot.registry.app:create_app` factory documented in the registry guide. An invalid service name fails startup instead of silently selecting another service. The `MEDICAL_IOT_SERVICE` environment value selects a scaffold; it is not authorization.
 
 ## Event validation
 

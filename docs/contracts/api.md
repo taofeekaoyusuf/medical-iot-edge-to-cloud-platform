@@ -1,6 +1,6 @@
 # Application and registry API contracts
 
-Status: proposed `/v1` REST API. OpenAPI and executable validators are deferred to implementation. JSON requests/responses use UTC RFC3339 timestamps. No pump-control endpoint is planned.
+Status: proposed public `/v1` REST API. Stage 4 implements a separate authenticated [local internal registry API](../registry.md) at `/internal/v1`, including CSR enrollment. OpenAPI and executable validators are deferred to implementation. JSON requests/responses use UTC RFC3339 timestamps. No pump-control endpoint is planned.
 
 ## Authorization
 

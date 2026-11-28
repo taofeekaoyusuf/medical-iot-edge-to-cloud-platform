@@ -4,14 +4,14 @@ setup:
 	uv sync --locked
 
 lint:
-	uv run --locked ruff check src experiments tests
-	uv run --locked ruff format --check src experiments tests
+	uv run --locked ruff check src experiments tests migrations
+	uv run --locked ruff format --check src experiments tests migrations
 
 format:
-	uv run --locked ruff format src experiments tests
+	uv run --locked ruff format src experiments tests migrations
 
 test-unit:
-	uv run --locked pytest -m "not mqtt" -q
+	uv run --locked pytest -m "not mqtt and not registry" -q
 
 # Full suite deliberately fails if the local broker has not been started.
 test:
@@ -28,3 +28,18 @@ experiment:
 
 build:
 	uv build
+
+.PHONY: registry-init registry-up registry-reconcile registry-down
+registry-init:
+	uv run --locked python -m medical_iot.registry init
+
+registry-up: registry-init
+	docker compose -f tests/registry/compose.yaml up -d --wait
+	uv run --locked python -m medical_iot.registry migrate
+	uv run --locked python -m medical_iot.registry reconcile
+
+registry-reconcile:
+	uv run --locked python -m medical_iot.registry reconcile
+
+registry-down:
+	docker compose -f tests/registry/compose.yaml down

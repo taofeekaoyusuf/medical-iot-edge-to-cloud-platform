@@ -1,6 +1,6 @@
 # Security and identity design
 
-Status: proposed controls for synthetic demonstrations, not medical-device certification or a compliance claim.
+Status: Stage 4 implements the local certificate/ACL/registry controls described in [the registry guide](registry.md). Public OIDC, cross-service roles for future services and production deployment hardening remain proposed. This is not medical-device certification or a compliance claim.
 
 ## Device enrollment and certificate lifecycle
 
