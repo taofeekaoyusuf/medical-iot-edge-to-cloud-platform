@@ -72,3 +72,36 @@ def test_tls_source_replay_and_receipt_boundary(registry, identity, tmp_path):  
             asyncio.run(scenario())
             with pytest.raises(queue.Empty):
                 relay.messages.get(timeout=0.1)
+
+
+def test_receipt_storage_failure_is_exposed_to_worker(registry, identity, tmp_path):  # noqa: F811
+    from medical_iot.simulator.runner import Worker
+
+    enroll(registry, identity, tmp_path)
+    reconcile(registry)
+    with Spool(tmp_path / "broken", [identity], 42) as spool:
+
+        def fail_storage(*args, **kwargs):
+            raise RuntimeError("injected storage failure")
+
+        spool.receipt = fail_storage
+        with Probe(runtime() / "gateway.pem", runtime() / "gateway.key") as relay:
+
+            async def scenario():
+                async def send():
+                    await asyncio.sleep(0.5)
+                    await asyncio.to_thread(
+                        relay.publish, f"medical/v1/devices/{identity}/receipts", b"{}"
+                    )
+
+                sender = asyncio.create_task(send())
+                try:
+                    with pytest.raises(ExceptionGroup, match="TaskGroup"):
+                        await Worker(spool, tmp_path, runtime() / "broker/ca.pem", 42).run(
+                            seconds=2
+                        )
+                    assert spool.stats()["pending"] >= 3
+                finally:
+                    await sender
+
+            asyncio.run(scenario())

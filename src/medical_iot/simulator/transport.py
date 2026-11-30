@@ -59,6 +59,7 @@ class DeviceClient:
         self.client.max_inflight_messages_set(1)
         self.client.connect_timeout = 2.0
         self.connected = False
+        self.failure = None
         self._connected = self.loop.create_future()
         self._disconnected = self.loop.create_future()
         self._subscriptions = {}
@@ -96,7 +97,13 @@ class DeviceClient:
 
     def _on_message(self, client, userdata, message):
         # The trusted receipt path is the broker's ACL-protected topic over verified TLS.
-        self.on_receipt(message.topic, message.payload, retained=message.retain)
+        try:
+            self.on_receipt(message.topic, message.payload, retained=message.retain)
+        except Exception as exc:
+            # Callback exceptions otherwise only reach asyncio's log handler. Preserve
+            # the failure for the worker TaskGroup and stop accepting more receipts.
+            self.failure = exc
+            client.disconnect()
 
     def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
         future = self._subscriptions.pop(mid, None)

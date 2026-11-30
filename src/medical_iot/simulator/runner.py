@@ -119,6 +119,8 @@ class Worker:
                             f"medical/v1/devices/{device.identity}/events", row["payload"]
                         )
                     await asyncio.sleep(0.1)
+                if client.failure is not None:
+                    raise RuntimeError("Receipt storage failed") from client.failure
             except OSError, ConnectionError, TimeoutError:
                 self.errors += 1
                 failures += 1
