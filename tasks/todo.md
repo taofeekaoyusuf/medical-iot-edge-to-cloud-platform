@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03) and Stage 4 (T04–T05) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) and Stage 5 (T06–T07) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -84,7 +84,7 @@ Stage 2 documentation, Stage 3 (T01–T03) and Stage 4 (T04–T05) are complete.
 
 ## T06: Deterministic simulator
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 5.
 
 **Reason:** Generate reproducible synthetic states and independently report identities/connections.
 
@@ -98,7 +98,7 @@ Stage 2 documentation, Stage 3 (T01–T03) and Stage 4 (T04–T05) are complete.
 
 ## T07: Source spool and replay
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 5.
 
 **Reason:** Retain uncommitted events across process restart with bounded resource use.
 
@@ -376,3 +376,7 @@ See [development](../docs/development.md) and [MQTT evidence](../docs/evidence/m
 ## Stage 4 verification record
 
 The existing uncommitted Stage 4 registry/PKI work was preserved and extended. API tests failed against the stub before implementation. Real TLS tests exposed missing authority key identifiers; the new regression test failed before the profile was corrected. All 28 Stage 4 tests subsequently passed in the full regression run, including database restart, idempotency races, injected broker-apply failure, topic isolation, credential rotation, live-session disable, invalid certificate rejection, hostname verification and limited database-role enforcement and prevention of MQTT client-ID spoofing. Final full-suite/build/audit results are recorded in [Stage 4 evidence](../docs/evidence/stage4-identity.md).
+
+## Stage 5 verification record
+
+Deterministic manifests, source spool and TLS replay were built in tested slices. Crash, broker restart, capacity, expiry, receipt isolation and a reproduced callback-storage failure have regression tests. See [Stage 5 evidence](../docs/evidence/stage5-simulator.md) for measured results and limits. Stage 6 requires explicit permission.

@@ -2,14 +2,16 @@
 
 A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
 
-**Status: Stage 4 device identity implemented locally.** The registry now persists registrations, issues constrained certificates and enforces mutual TLS/topic permissions with tested rotation and revocation. Telemetry processing and the full simulator remain future stages. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
+**Status: Stage 5 local simulator implemented.** Deterministic synthetic events, bounded durable source buffering and mutual-TLS MQTT replay now build on the persistent registry and device identity controls. Gateway buffering and telemetry processing remain later stages. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
 
 ## Read the design
 
 | Document | What it explains |
 |---|---|
+| [Device simulator](docs/simulator.md) | Deterministic manifests, local TLS workers and source replay |
 | [Device identity and certificates](docs/registry.md) | Stage 4 setup, administration, rotation and revocation |
 | [Local development](docs/development.md) | Setup, checks, service scaffolds and MQTT experiment |
+| [Simulator evidence](docs/evidence/stage5-simulator.md) | 50,000-identity manifests, ten-device TLS replay and recovery tests |
 | [MQTT evidence](docs/evidence/mqtt-feasibility.md) | Measured 10/100/1,000-client results and limits |
 | [Implementation plan](tasks/plan.md) | Stages, tools, reasons, dependencies, and approval gates |
 | [Task checklist](tasks/todo.md) | Small implementation tasks and verification requirements |
@@ -41,4 +43,4 @@ make registry-down
 
 See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 5 and later stages require new permission.
+The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 6 and later stages require new permission.

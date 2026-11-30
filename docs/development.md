@@ -62,3 +62,7 @@ Outputs under `artifacts/` are ignored. Sanitized measurements from the complete
 ## Source references
 
 Implementation uses [Paho's socket/manual-ack APIs](https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html), [Pydantic strict validation](https://docs.pydantic.dev/latest/concepts/strict_mode/), and [uv locked sync](https://docs.astral.sh/uv/concepts/projects/sync/). No infrastructure deployment beyond the disposable local test broker is part of Stage 3.
+
+## Stage 5 simulator
+
+See [simulator operations](simulator.md) for deterministic manifests, device enrollment prerequisites and bounded TLS workers. [Stage 5 evidence](evidence/stage5-simulator.md) distinguishes offline identity counts from measured concurrent connections. The packaged CLI is `python -m medical_iot.simulator`.
