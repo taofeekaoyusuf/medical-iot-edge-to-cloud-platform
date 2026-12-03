@@ -1,6 +1,19 @@
 name: medical-iot-stage6
 services:
+  volume-init:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    entrypoint: ["chown", "0:0", "/data"]
+    user: "0:0"
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 64m
+    volumes: ["redis-data:/data"]
   redis:
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
     image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     entrypoint: ["redis-server"]
     command: ["/config/redis.conf"]
