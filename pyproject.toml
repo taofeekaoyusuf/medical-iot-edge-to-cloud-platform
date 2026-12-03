@@ -17,6 +17,7 @@ dependencies = [
   "alembic>=1.16,<2",
   "cryptography>=50,<51",
   "sqlalchemy>=2.0,<3",
+  "redis>=7,<8",
 ]
 
 [dependency-groups]
@@ -29,7 +30,7 @@ packages = ["src/medical_iot"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["mqtt: requires the isolated local MQTT test broker", "registry: requires local Stage 4 PostgreSQL and TLS broker"]
+markers = ["gateway: requires local Stage 6 Redis and Stage 4 identity harness", "mqtt: requires the isolated local MQTT test broker", "registry: requires local Stage 4 PostgreSQL and TLS broker"]
 
 [tool.ruff]
 target-version = "py314"

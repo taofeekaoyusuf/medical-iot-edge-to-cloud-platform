@@ -1,0 +1,25 @@
+name: medical-iot-stage6
+services:
+  redis:
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    entrypoint: ["redis-server"]
+    command: ["/config/redis.conf"]
+    user: "0:0"
+    ports: ["127.0.0.1:16379:6379"]
+    mem_limit: 512m
+    cpus: 1
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    volumes:
+      - ../../.local/gateway/redis.conf:/config/redis.conf:ro
+      - ../../.local/gateway/users.acl:/config/users.acl:ro
+      - ../../.local/gateway/redis-admin-password:/config/redis-admin-password:ro
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /config/redis-admin-password) redis-cli --user admin ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  redis-data:
