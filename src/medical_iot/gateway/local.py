@@ -34,7 +34,7 @@ def initialize():
         write_private(
             path / "users.acl",
             (
-                "user default off\n"
+                "user default off ~* &* +@all\n"
                 f"user admin on >{admin} ~* +@all\n"
                 f"user gateway on >{password} ~ingress:v1* ~status:v1* "
                 "+ping +eval +xlen +get +set +xadd +client|setinfo +client|setname\n"

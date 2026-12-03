@@ -11,7 +11,7 @@ format:
 	uv run --locked ruff format src experiments tests migrations
 
 test-unit:
-	uv run --locked pytest -m "not mqtt and not registry" -q
+	uv run --locked pytest -m "not mqtt and not registry and not gateway" -q
 
 # Full suite deliberately fails if the local broker has not been started.
 test:
@@ -43,3 +43,14 @@ registry-reconcile:
 
 registry-down:
 	docker compose -f tests/registry/compose.yaml down
+
+.PHONY: gateway-up gateway-down gateway-run
+gateway-up: registry-up
+	uv run --locked python -m medical_iot.gateway init
+	docker compose -f tests/gateway/compose.yaml up -d --wait
+
+gateway-down:
+	docker compose -f tests/gateway/compose.yaml down
+
+gateway-run:
+	uv run --locked python -m medical_iot.gateway run --seconds 60
