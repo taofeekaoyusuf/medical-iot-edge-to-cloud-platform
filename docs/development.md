@@ -66,3 +66,7 @@ Implementation uses [Paho's socket/manual-ack APIs](https://eclipse.dev/paho/fil
 ## Stage 5 simulator
 
 See [simulator operations](simulator.md) for deterministic manifests, device enrollment prerequisites and bounded TLS workers. [Stage 5 evidence](evidence/stage5-simulator.md) distinguishes offline identity counts from measured concurrent connections. The packaged CLI is `python -m medical_iot.simulator`.
+
+## Stage 6 gateway
+
+See [gateway operations](gateway.md) for the implemented worker CLI, local Redis harness and manual ACK behavior. Full tests now require `make gateway-up` and `make broker-up`. Stop all harnesses using `make gateway-down broker-down registry-down`; named data volumes are retained.

@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) and Stage 5 (T06–T07) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) and Stage 6 (T08) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -114,7 +114,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) and Stage 5 (T06
 
 ## T08: Gateway ingestion
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 6.
 
 **Reason:** Validate authenticated topic identity and append bounded asynchronous work.
 
@@ -380,3 +380,7 @@ The existing uncommitted Stage 4 registry/PKI work was preserved and extended. A
 ## Stage 5 verification record
 
 Deterministic manifests, source spool and TLS replay were built in tested slices. Crash, broker restart, capacity, expiry, receipt isolation and a reproduced callback-storage failure have regression tests. See [Stage 5 evidence](../docs/evidence/stage5-simulator.md) for measured results and limits. Stage 6 requires explicit permission.
+
+## Stage 6 verification record
+
+See [gateway evidence](../docs/evidence/stage6-gateway.md) for admission, real TLS redelivery, Redis outage/restart recovery, permission checks and final package/test results. Stage 7 requires explicit permission.

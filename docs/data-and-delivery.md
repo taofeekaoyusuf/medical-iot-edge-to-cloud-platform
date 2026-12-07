@@ -1,6 +1,6 @@
 # Data ownership, buffering and delivery
 
-Status: Stage 5 implements the bounded SQLite source spool and source receipt handling described below. Backend queue/telemetry persistence remains proposed design. The guarantee is at-least-once attempts with idempotent database effects inside a finite replay window. There is no claim of unlimited losslessness or end-to-end exactly-once delivery.
+Status: Stage 5 implements the bounded SQLite source spool and source receipt handling described below. Stage 6 implements bounded ingress/status Redis admission and deferred MQTT subscription ACK. Telemetry persistence and database commit receipts remain proposed design. The guarantee is at-least-once attempts with idempotent database effects inside a finite replay window. There is no claim of unlimited losslessness or end-to-end exactly-once delivery.
 
 ## Logical data model
 

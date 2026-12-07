@@ -2,12 +2,13 @@
 
 A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
 
-**Status: Stage 5 local simulator implemented.** Deterministic synthetic events, bounded durable source buffering and mutual-TLS MQTT replay now build on the persistent registry and device identity controls. Gateway buffering and telemetry processing remain later stages. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
+**Status: Stage 6 local gateway implemented.** Authenticated MQTT observations are validated against event contracts and registration, then buffered in bounded Redis Streams before subscriber acknowledgement. Telemetry database persistence, deduplication and commit receipts remain Stage 7 work. Local implementation is the primary path. Cloud architecture is documented for a future decision; cloud code, accounts, provisioning, costs, and deployment are not authorized by this stage.
 
 ## Read the design
 
 | Document | What it explains |
 |---|---|
+| [Device Gateway](docs/gateway.md) | Local startup, admission rules, buffering and recovery limits |
 | [Device simulator](docs/simulator.md) | Deterministic manifests, local TLS workers and source replay |
 | [Device identity and certificates](docs/registry.md) | Stage 4 setup, administration, rotation and revocation |
 | [Local development](docs/development.md) | Setup, checks, service scaffolds and MQTT experiment |
@@ -34,13 +35,14 @@ Install the locked development environment and run the local checks:
 uv sync --locked
 make lint
 make test-unit
-make registry-up
+make gateway-up
 make broker-up
 make test
+make gateway-down
 make broker-down
 make registry-down
 ```
 
 See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 6 and later stages require new permission.
+The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 7 and later stages require new permission.
