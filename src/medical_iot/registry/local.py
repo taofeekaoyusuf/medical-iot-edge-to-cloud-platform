@@ -71,6 +71,8 @@ def service_acl() -> str:
         "topic read medical/v1/devices/+/events\n"
         "topic read medical/v1/devices/+/status\n"
         "topic write medical/v1/devices/+/receipts\n"
+        "\nuser platform-receipts\n"
+        "topic write medical/v1/devices/+/receipts\n"
     )
 
 
