@@ -30,8 +30,8 @@ class StreamBuffer:
         self.client, self.prefix = client, prefix
         self.max_events, self.max_bytes = max_events, max_bytes
 
-    async def append(self, stream: str, record: dict[str, str]) -> bytes:
-        if stream not in ("ingress:v1", "status:v1"):
+    async def append(self, stream: str, record: dict[str, object]) -> bytes:
+        if stream not in ("ingress:v1", "status:v1", "domain:v1"):
             raise ValueError("Unsupported ingress stream")
         payload = json.dumps(record, separators=(",", ":"), ensure_ascii=False).encode()
         key = self.prefix + stream
