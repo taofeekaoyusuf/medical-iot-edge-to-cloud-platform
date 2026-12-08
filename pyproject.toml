@@ -30,7 +30,7 @@ packages = ["src/medical_iot"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers"
-markers = ["gateway: requires local Stage 6 Redis and Stage 4 identity harness", "mqtt: requires the isolated local MQTT test broker", "registry: requires local Stage 4 PostgreSQL and TLS broker"]
+markers = ["processor: requires Stage 7 telemetry database and local brokers", "gateway: requires local Stage 6 Redis and Stage 4 identity harness", "mqtt: requires the isolated local MQTT test broker", "registry: requires local Stage 4 PostgreSQL and TLS broker"]
 
 [tool.ruff]
 target-version = "py314"
