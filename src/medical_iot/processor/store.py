@@ -147,8 +147,6 @@ class Store:
             status = conn.execute(
                 "SELECT status FROM registry.devices WHERE device_id=%s", (identity,)
             ).fetchone()
-            if not status or status["status"] not in ("active", "rotating"):
-                return self.reject(conn, digest, "DEVICE_DISABLED", identity, event_id)
             existing = conn.execute(
                 """SELECT digest,committed_at FROM telemetry.event_keys
                 WHERE device_id=%s AND event_id=%s""",
@@ -157,6 +155,8 @@ class Store:
             if existing and existing["digest"] != digest:
                 return self.reject(conn, digest, "EVENT_CONFLICT", identity, event_id)
             if not existing:
+                if not status or status["status"] not in ("active", "rotating"):
+                    return self.reject(conn, digest, "DEVICE_DISABLED", identity, event_id)
                 try:
                     validate_event(
                         record["payload"],
@@ -212,6 +212,7 @@ class Store:
                         "device_id": identity,
                         "event_id": event_id,
                         "payload": json.loads(canonical),
+                        "received_at": record["received_at"],
                         "committed_at": existing["committed_at"].isoformat().replace("+00:00", "Z"),
                     },
                 )

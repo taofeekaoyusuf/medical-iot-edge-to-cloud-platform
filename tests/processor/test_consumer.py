@@ -70,3 +70,34 @@ def test_cleanup_respects_other_consumer_group(registered):  # noqa: F811
             await client.aclose()
 
     asyncio.run(scenario())
+
+
+def test_database_failure_leaves_redis_pending_for_retry(registered, monkeypatch):  # noqa: F811
+    async def scenario():
+        client = redis_client(admin=True)
+        prefix = "test:" + uuid4().hex + ":"
+        stream = prefix + "ingress:v1"
+        store = Store(database_url(owner=True))
+        consumer = Consumer(client, store, stream=stream, lease_ms=0)
+        try:
+            await consumer.initialize()
+            await StreamBuffer(client, prefix=prefix).append("ingress:v1", record(registered))
+            item = await consumer.next()
+            original = store.process
+
+            def unavailable(record):
+                raise ConnectionError("injected SQL outage")
+
+            monkeypatch.setattr(store, "process", unavailable)
+            with pytest.raises(ConnectionError):
+                await consumer.handle(item)
+            assert (await client.xpending(stream, consumer.group))["pending"] == 1
+            assert await client.xlen(stream) == 1
+            monkeypatch.setattr(store, "process", original)
+            await consumer.handle(await consumer.next())
+            assert await client.xlen(stream) == 0
+        finally:
+            await client.delete(stream, stream + ":bytes")
+            await client.aclose()
+
+    asyncio.run(scenario())

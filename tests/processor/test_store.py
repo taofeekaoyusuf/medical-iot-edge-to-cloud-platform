@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 
 from medical_iot.gateway.validation import observation
+from medical_iot.processor.local import postgres_url
 from medical_iot.processor.store import Store
 from medical_iot.registry.local import database_url
 from medical_iot.registry.pki import new_csr
@@ -122,3 +123,17 @@ def test_later_success_updates_receipt_intent(registry, identity):  # noqa: F811
             (identity,),
         ).fetchone()["payload"]
         assert receipt["result"] == "committed"
+
+
+def test_committed_duplicate_keeps_original_outcome_after_disable(registered, registry):  # noqa: F811
+    store = Store(postgres_url())
+    item = record(registered)
+    assert store.process(item) == "committed"
+    registry.submit("disable", registered, {"reason": "Synthetic receipt recovery"}, str(uuid4()))
+    try:
+        assert store.process(item) == "committed"
+        changed = json.loads(item["payload"])
+        changed["event_id"] = str(uuid4())
+        assert store.process({**item, "payload": json.dumps(changed)}) == "DEVICE_DISABLED"
+    finally:
+        reconcile(registry)

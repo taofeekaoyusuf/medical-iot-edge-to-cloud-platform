@@ -11,7 +11,7 @@ format:
 	uv run --locked ruff format src experiments tests migrations
 
 test-unit:
-	uv run --locked pytest -m "not mqtt and not registry and not gateway" -q
+	uv run --locked pytest -m "not mqtt and not registry and not gateway and not processor" -q
 
 # Full suite deliberately fails if the local broker has not been started.
 test:
@@ -54,3 +54,13 @@ gateway-down:
 
 gateway-run:
 	uv run --locked python -m medical_iot.gateway run --seconds 60
+
+.PHONY: processor-up processor-run receipts-run
+processor-up: gateway-up
+	uv run --locked python -m medical_iot.processor init
+
+processor-run:
+	uv run --locked python -m medical_iot.processor consume --seconds 60
+
+receipts-run:
+	uv run --locked python -m medical_iot.processor relay --seconds 60
