@@ -2,9 +2,9 @@
 
 ## Approval and scope
 
-The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Cloud resources and Stage 7 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
+The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Stage 7 telemetry persistence, deduplication and commit receipts were subsequently approved. Cloud resources and Stage 8 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
 
-The [task checklist](todo.md) holds implementation tasks; T01–T08 are complete with evidence; subsequent tasks remain unchecked. Technical specifications live under [docs](../README.md). Defaults and SLOs are proposals, not measured capabilities.
+The [task checklist](todo.md) holds implementation tasks; T01–T10 are complete with evidence; subsequent tasks remain unchecked. Technical specifications live under [docs](../README.md). Defaults and SLOs are proposals, not measured capabilities.
 
 ## Intended stages, reasons and tools
 
@@ -16,7 +16,7 @@ The [task checklist](todo.md) holds implementation tasks; T01–T08 are complete
 | 4 | Create identity and certificate lifecycle so devices can be isolated and disabled | PostgreSQL, Alembic, local CA, Mosquitto ACLs; T04–T05 | Completed locally; see Stage 4 evidence |
 | 5 | Build deterministic simulator and spool so tests can reproduce loss/reconnect cases | Python async event loop, seeded scenarios, SQLite source spool; T06–T07 | Completed locally; see Stage 5 evidence |
 | 6 | Connect validated MQTT ingress to bounded asynchronous work | Gateway, Mosquitto, Redis Streams; T08 | Completed locally; see Stage 6 evidence |
-| 7 | Persist telemetry idempotently and issue receipts so recovery can be accounted for | PostgreSQL transactions/outbox, processor; T09–T10 | Await permission |
+| 7 | Persist telemetry idempotently and issue receipts so recovery can be accounted for | PostgreSQL transactions/outbox, processor; T09–T10 | Completed locally; see Stage 7 evidence |
 | 8 | Turn telemetry into actionable state and deduplicated incidents | Health and Notification services; T11–T12 | Await permission |
 | 9 | Expose authorized queries and administration | FastAPI/OpenAPI, local OIDC, role checks; T13–T14 | Await permission |
 | 10 | Add metrics and dashboards so bottlenecks and recovery are visible | Prometheus, Grafana, structured logging; T15–T16 | Await permission |

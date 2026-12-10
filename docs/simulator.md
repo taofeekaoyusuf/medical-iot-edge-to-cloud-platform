@@ -63,7 +63,7 @@ At capacity the scheduled sample is counted but not admitted; the implementation
 
 PUBACK does **not** retire an event. Only a strictly validated, non-retained receipt on the matching protected device topic removes the matching event. Committed receipts require a timestamp; permanent rejections require one of the documented reason codes. Unknown fields, duplicate JSON keys, wrong identities, unmatched IDs and retained receipts are ignored. Authentication is provided by mutual TLS and broker receipt-publisher ACLs, not by a signature inside JSON.
 
-Stage 6 will implement gateway buffering; Stage 7 will implement telemetry persistence and real database commit receipts. Until then ordinary demo runs accumulate pending events and eventually overflow/expire. Test fixtures publish synthetic receipts only to test the simulator boundary; they do not prove a telemetry database commit.
+Stage 6 implements gateway buffering; the [Stage 7 processor](telemetry.md) implements telemetry persistence and real database commit receipts. Run the gateway, processor and receipt relay alongside the simulator to clear committed events. Without these workers, demo runs accumulate pending events and eventually overflow/expire. Simulator-only test fixtures publish synthetic receipts to test its boundary; Stage 7 integration tests additionally verify real database commits.
 
 ## Recovery and cleanup
 

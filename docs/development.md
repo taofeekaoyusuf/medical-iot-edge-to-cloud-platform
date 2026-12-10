@@ -70,3 +70,7 @@ See [simulator operations](simulator.md) for deterministic manifests, device enr
 ## Stage 6 gateway
 
 See [gateway operations](gateway.md) for the implemented worker CLI, local Redis harness and manual ACK behavior. Full tests now require `make gateway-up` and `make broker-up`. Stop all harnesses using `make gateway-down broker-down registry-down`; named data volumes are retained.
+
+## Stage 7 telemetry
+
+See [telemetry operations](telemetry.md). Full tests now require `make processor-up` and `make broker-up`. Processor and relay workers run independently; SQL and Redis data survive the existing shutdown targets.

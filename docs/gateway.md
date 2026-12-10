@@ -29,7 +29,7 @@ Only one gateway instance should use this local service certificate. The broker 
 
 Malformed, disabled, retained telemetry and non-QoS-1 traffic are counted by bounded reason codes and excluded from the streams. Rejected QoS 1 packets are ACKed to avoid an endless poison-message loop. These counters are process-local; this stage does not persist quarantine records or publish permanent-rejection receipts. Status hints may be retained and are not telemetry events.
 
-A registry check can race a later administrative change. Stage 7 must revalidate registration before authoritative persistence. This gateway does not claim that a registry read and Redis append are one transaction.
+A registry check can race a later administrative change. The Stage 7 processor revalidates registration before authoritative persistence. This gateway does not claim that a registry read and Redis append are one transaction.
 
 ## Bounds and recovery
 
@@ -52,7 +52,7 @@ Overflow, Redis errors, registry errors or an interrupted MQTT session close the
 
 Do not independently delete byte-accounting keys or trim streams. No consumer, trimming job or automatic accounting repair exists yet. Capacity exhaustion requires diagnosis and later coordinated consumption/retention, not blind deletion of unprocessed events.
 
-If enqueue succeeds but the ACK is lost, redelivery can create another Redis entry for the same event. Stage 7 supplies database deduplication and commit receipts. Until then simulators deliberately retain events in their source spools and replay them after their receipt timeout.
+If enqueue succeeds but the ACK is lost, redelivery can create another Redis entry for the same event. The [Stage 7 processor](telemetry.md) supplies database deduplication and commit receipts. Simulators retain events in their source spools and replay them after their receipt timeout until an application receipt arrives.
 
 ## Persistence and security
 
