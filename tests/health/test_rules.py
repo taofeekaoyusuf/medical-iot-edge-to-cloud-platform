@@ -78,3 +78,29 @@ def test_diagnostic_recovery_is_explicit():
     assert state["faults"] == ["SENSOR_TEST_FAILED"]
     item.update(sequence=2, data={"code": "SELF_TEST_OK", "severity": "info"})
     assert apply_event(state, item, NOW, NOW)["faults"] == []
+
+
+def test_status_timestamp_precision_does_not_reverse_order():
+    state = initial(NOW)
+    status = dict(
+        boot_sequence=1,
+        boot_id="boot",
+        connection_id=str(uuid4()),
+        state="online",
+        connected_at="2026-12-10T00:00:00Z",
+    )
+    state = apply_status(state, status)
+    newer = dict(status, connection_id=str(uuid4()), connected_at="2026-12-10T00:00:00.100Z")
+    state = apply_status(state, newer)
+    assert state["connection"][2] == newer["connection_id"]
+    assert apply_status(state, status) == state
+
+
+def test_stale_recovery_and_new_boot_order():
+    state = apply_event(initial(NOW), event(2, 10), NOW, NOW)
+    assert apply_event(state, event(1, 100), NOW, NOW)["battery_low"]
+    newer = event(1, 100)
+    newer.update(boot_sequence=2, boot_id="new-boot")
+    state = apply_event(state, newer, NOW, NOW)
+    assert not state["battery_low"]
+    assert apply_event(state, event(99, 1), NOW, NOW) == state

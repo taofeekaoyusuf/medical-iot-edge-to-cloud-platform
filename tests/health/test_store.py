@@ -42,6 +42,8 @@ def test_duplicate_health_and_concurrent_expiry(registered):  # noqa: F811
         assert row["version"] == 1 and row["state"]["battery_low"]
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda _: store.sweep(now=now + timedelta(seconds=100)), range(2)))
+    while store.sweep(now=now + timedelta(seconds=100)) == 100:
+        pass
     with store.connect() as conn:
         rows = conn.execute(
             "SELECT * FROM health.outbox WHERE device_id=%s ORDER BY version", (registered,)

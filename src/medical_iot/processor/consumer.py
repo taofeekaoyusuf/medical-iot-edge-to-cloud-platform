@@ -49,12 +49,23 @@ return 2
 
 
 class Consumer:
-    def __init__(self, client, store, *, stream="ingress:v1", consumer=None, lease_ms=60000):
+    def __init__(
+        self,
+        client,
+        store,
+        *,
+        stream="ingress:v1",
+        consumer=None,
+        lease_ms=60000,
+        group="telemetry-v1",
+        block_ms=500,
+    ):
         if not 0 <= lease_ms <= 60000:
             raise ValueError("Invalid pending lease")
         self.client, self.store, self.stream = client, store, stream
         self.consumer = consumer or "processor-" + uuid4().hex
-        self.group = "telemetry-v1"
+        self.group = group
+        self.block_ms = block_ms
         self.lease_ms = lease_ms
         self.cursor = "0-0"
 
@@ -73,7 +84,7 @@ class Consumer:
         if result[1]:
             return result[1][0]
         rows = await self.client.xreadgroup(
-            self.group, self.consumer, {self.stream: ">"}, count=1, block=500
+            self.group, self.consumer, {self.stream: ">"}, count=1, block=self.block_ms
         )
         return rows[0][1][0] if rows else None
 

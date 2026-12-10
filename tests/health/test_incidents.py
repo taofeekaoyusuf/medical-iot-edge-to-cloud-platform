@@ -63,8 +63,23 @@ def test_ordered_open_then_timeout_is_not_duplicated(registered):  # noqa: F811
     item, now = commit(registered)
     health = Store(database_url(owner=True))
     health.process(item, now=now)
-    health.sweep(now=now + timedelta(seconds=100))
+    while health.sweep(now=now + timedelta(seconds=100)) == 100:
+        pass
     notifications = Incidents(database_url(owner=True))
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(lambda _: notifications.once(device_id=registered), range(4)))
+    while notifications.once(device_id=registered):
+        pass
     assert {row["rule"] for row in notifications.list(registered)} == {"BATTERY_LOW", "OFFLINE"}
+
+
+def test_recurrence_creates_new_incident_after_resolution(registered):  # noqa: F811
+    health = Store(database_url(owner=True))
+    notifications = Incidents(database_url(owner=True))
+    for sequence, battery in enumerate((10, 25, 10), start=1):
+        item, now = commit(registered, sequence=sequence, battery=battery)
+        health.process(item, now=now)
+        assert notifications.once(device_id=registered)
+    rows = notifications.list(registered)
+    assert len(rows) == 2
+    assert sum(row["resolved_at"] is None for row in rows) == 1

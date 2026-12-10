@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from psycopg.types.json import Jsonb
 
-from medical_iot.contracts.events import canonical_uuid, device_identity
+from medical_iot.contracts.events import canonical_uuid, device_identity, utc_timestamp
 from medical_iot.gateway.validation import Status, observation
 from medical_iot.health.rules import apply_event, apply_status, conditions, expire, initial
 from medical_iot.processor.store import CapacityError
@@ -34,7 +34,7 @@ class Store(Database):
         identity = device_identity(record.get("device_id") or record.get("authenticated_device_id"))
         status = None
         if "payload" in record and isinstance(record["payload"], str):
-            received = datetime.fromisoformat(record["received_at"])
+            received = datetime.fromisoformat(utc_timestamp(record["received_at"]))
             stream, _ = observation(record["topic"], record["payload"].encode(), received)
             if stream != "status:v1" or record["broker_shard"] != "local-stage4":
                 raise ValueError("Invalid status envelope")
@@ -45,6 +45,11 @@ class Store(Database):
             canonical_uuid(record["event_id"])
         with self.connect() as conn:
             now = now or conn.execute("SELECT clock_timestamp() AS now").fetchone()["now"]
+            if status and (
+                datetime.fromisoformat(status.connected_at) > received + timedelta(seconds=30)
+                or received > now + timedelta(seconds=30)
+            ):
+                raise ValueError("Future status observation")
             conn.execute("SELECT pg_advisory_xact_lock(7008,%s)", (int(identity[5:]),))
             if status is None:
                 persisted = conn.execute(
@@ -92,3 +97,10 @@ class Store(Database):
                     now,
                 )
             return len(rows)
+
+    def get(self, identity):
+        device_identity(identity)
+        with self.connect() as conn:
+            return conn.execute(
+                "SELECT * FROM health.device_state WHERE device_id=%s", (identity,)
+            ).fetchone()

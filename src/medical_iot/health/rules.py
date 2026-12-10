@@ -69,7 +69,8 @@ def apply_status(state, status):
     ):
         return state
     connection = state["connection"]
-    key = [boot, status["connected_at"], status["connection_id"]]
+    connected = datetime.fromisoformat(status["connected_at"]).isoformat(timespec="microseconds")
+    key = [boot, connected, status["connection_id"]]
     if connection:
         # UUIDs have no temporal ordering; equal-time different connections are ambiguous.
         if key[:2] < connection[:2] or (key[:2] == connection[:2] and key[2] != connection[2]):

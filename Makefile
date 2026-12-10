@@ -64,3 +64,13 @@ processor-run:
 
 receipts-run:
 	uv run --locked python -m medical_iot.processor relay --seconds 60
+
+.PHONY: health-up health-run notifications-run
+health-up: processor-up
+	uv run --locked python -m medical_iot.health init
+
+health-run:
+	uv run --locked python -m medical_iot.health consume --seconds 60
+
+notifications-run:
+	uv run --locked python -m medical_iot.health notify --seconds 60
