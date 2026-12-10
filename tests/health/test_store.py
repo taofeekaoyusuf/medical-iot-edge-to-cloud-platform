@@ -1,7 +1,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import pytest
 
@@ -17,7 +17,12 @@ pytestmark = pytest.mark.processor
 def commit(device, sequence=1, battery=10):
     item = record(device)
     payload = json.loads(item["payload"])
-    payload.update(sequence=sequence, battery_level=battery, event_id=str(uuid4()))
+    payload.update(
+        sequence=sequence,
+        battery_level=battery,
+        event_id=str(uuid4()),
+        boot_id=str(uuid5(NAMESPACE_URL, device)),
+    )
     item["payload"] = json.dumps(payload)
     assert Telemetry(database_url(owner=True)).process(item) == "committed"
     return dict(device_id=device, event_id=payload["event_id"]), datetime.fromisoformat(

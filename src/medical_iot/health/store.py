@@ -69,7 +69,7 @@ class Store(Database):
                 if status
                 else apply_event(previous, persisted["payload"], received, now)
             )
-            self.save(conn, identity, previous, state, row["version"], now)
+            self.save(conn, identity, previous, expire(state, now), row["version"], now)
         return "processed"
 
     def sweep(self, *, now=None, limit=100):
