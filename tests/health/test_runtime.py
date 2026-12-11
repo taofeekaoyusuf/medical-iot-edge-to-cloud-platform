@@ -43,12 +43,22 @@ def test_runtime_streams_to_incidents_and_cleanup(registered):  # noqa: F811
         try:
             domain_id = await StreamBuffer(client).append("domain:v1", item)
             status_id = await StreamBuffer(client).append("status:v1", hint)
-            result = await run("consume", 3)
-            assert result["retries"] == 0 and result["invalid"] == 0
+            # Shared local volumes retain earlier test traffic; wait for our own IDs.
+            for _ in range(10):
+                result = await run("consume", 3)
+                assert result["retries"] == 0 and result["invalid"] == 0
+                if not await client.xrange(
+                    "domain:v1", domain_id, domain_id
+                ) and not await client.xrange("status:v1", status_id, status_id):
+                    break
             assert not await client.xrange("domain:v1", domain_id, domain_id)
             assert not await client.xrange("status:v1", status_id, status_id)
-            result = await run("notify", 2)
-            assert result["retries"] == 0
+            notifications = Incidents(postgres_url("notifications"))
+            for _ in range(10):
+                result = await run("notify", 2)
+                assert result["retries"] == 0
+                if await asyncio.to_thread(notifications.list, registered):
+                    break
         finally:
             await client.aclose()
 
