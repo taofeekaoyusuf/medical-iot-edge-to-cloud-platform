@@ -55,7 +55,7 @@ Cleanup runs only after a committed PostgreSQL outcome, including a durable quar
 
 No blind stream trimming is used. Missing/insufficient byte accounting fails closed. Byte release follows deletion, so a partial Redis script failure may conservatively overcount, never undercount retained data.
 
-The current profile has one telemetry group. If another group is added, retained entries need a later cleanup invocation after that group finishes; this stage does not include a general periodic multi-group retention sweeper. Status and domain streams are not consumed by this processor.
+The current profile has one telemetry group. If another group is added, retained entries need a later cleanup invocation after that group finishes; this stage does not include a general periodic multi-group retention sweeper. Status and domain streams are consumed separately by the [Stage 8 health worker](health.md).
 
 ## Outbox and receipt delivery
 
@@ -65,7 +65,7 @@ The relay claims pending rows with FOR UPDATE SKIP LOCKED, assigns a 60-second l
 - Receipts go to the device's protected MQTT receipt topic using QoS 1, without retention, under the separate `platform-receipts` certificate identity.
 - Only a successful publication is followed by a delivery update matching the claimed token and revision.
 
-If publication succeeds but the delivery update fails, lease recovery republishes. Duplicate domain/receipt delivery is expected. Stage 8 consumers must deduplicate domain effects. A simulator ignores an already-retired receipt.
+If publication succeeds but the delivery update fails, lease recovery republishes. Duplicate domain/receipt delivery is expected. The Stage 8 health worker deduplicates domain effects through ordered state watermarks. A simulator ignores an already-retired receipt.
 
 A duplicate event reactivates receipt publication even if the prior row was already marked delivered. Revision/token checks prevent an older relay completion from marking a newer request delivered. A lost receipt therefore does not require reinserting telemetry.
 
@@ -102,6 +102,6 @@ make build
 make gateway-down broker-down registry-down
 ```
 
-Shutdown preserves registry/telemetry and Redis volumes, source spools and credentials. See [Stage 7 evidence](evidence/stage7-telemetry.md) for measured test results. Device health, notifications, monitoring and cloud deployment remain outside this stage.
+Shutdown preserves registry/telemetry and Redis volumes, source spools and credentials. See [Stage 7 evidence](evidence/stage7-telemetry.md) for measured test results. Health and notifications are implemented in Stage 8; monitoring and cloud deployment remain later work.
 
 References: [PostgreSQL locking clauses](https://www.postgresql.org/docs/18/sql-select.html), [Psycopg transactions](https://www.psycopg.org/psycopg3/docs/basic/transactions.html), [Redis pending recovery](https://redis.io/docs/latest/commands/xautoclaim/).

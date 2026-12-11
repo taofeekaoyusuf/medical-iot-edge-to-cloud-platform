@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) and Stage 7 (T09–T10) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) and Stage 8 (T11–T12) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -158,7 +158,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T11: Health transitions
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 8.
 
 **Reason:** Derive current health without stale replay reversing state.
 
@@ -172,7 +172,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T12: Operational incidents
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 8.
 
 **Reason:** Persist, suppress, acknowledge and resolve operational notifications.
 
@@ -388,3 +388,7 @@ See [gateway evidence](../docs/evidence/stage6-gateway.md) for admission, real T
 ## Stage 7 verification record
 
 See [telemetry evidence](../docs/evidence/stage7-telemetry.md) for transaction, process-termination, pending recovery and application-receipt results. Stage 8 requires explicit permission.
+
+## Stage 8 verification record
+
+See [health evidence](../docs/evidence/stage8-health.md) for ordering, expiry, incident recovery and final verification. Stage 9 requires explicit permission.

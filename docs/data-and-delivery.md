@@ -1,6 +1,6 @@
 # Data ownership, buffering and delivery
 
-Status: Stage 5 implements the bounded SQLite source spool and source receipt handling described below. Stage 6 implements bounded ingress/status Redis admission and deferred MQTT subscription ACK. Stage 7 implements bounded PostgreSQL telemetry persistence, consumer recovery, an outbox and application receipts; see [implemented behavior and limits](telemetry.md). Health, notifications and generalized retention remain proposed design. The guarantee is at-least-once attempts with idempotent database effects inside a finite replay window. There is no claim of unlimited losslessness or end-to-end exactly-once delivery.
+Status: Stage 5 implements the bounded SQLite source spool and source receipt handling described below. Stage 6 implements bounded ingress/status Redis admission and deferred MQTT subscription ACK. Stage 7 implements bounded PostgreSQL telemetry persistence, consumer recovery, an outbox and application receipts; see [implemented behavior and limits](telemetry.md). Stage 8 implements [health and operational incidents](health.md); generalized retention remains proposed design. The guarantee is at-least-once attempts with idempotent database effects inside a finite replay window. There is no claim of unlimited losslessness or end-to-end exactly-once delivery.
 
 ## Logical data model
 
@@ -28,7 +28,7 @@ Raw events may be partitioned by trusted received date after measurement. Postgr
 4. Processor consumers in group `telemetry-v1` validate again and open a PostgreSQL transaction. Insert the deduplication key, sequence mapping, raw event, and outbox entries atomically. A same-key/same-content replay has no repeated state effect and schedules a fresh receipt; same-key/different-content is quarantined as a conflict.
 5. Commit PostgreSQL, then acknowledge the Redis entry. If the worker dies between these steps, replay follows the duplicate path.
 6. The outbox relay publishes domain events to `domain:v1` and receipts to MQTT, then marks outbox delivery. A crash after publication produces duplicate delivery, handled by downstream keys. Use bounded batches and row leases/locking so multiple relays do not contend indefinitely.
-7. Health consumes domain events in its own group; notifications consume health transitions in another group. Each consumer commits its own processed-event marker and state change in one transaction before stream acknowledgement.
+7. Health consumes domain/status events in its own group and commits the ordered device watermark, state and transition outbox before stream acknowledgement. In the Stage 8 local implementation, notifications consume that SQL outbox directly, transactionally committing incident/audit effects and delivery state. A separate transition stream remains a future topology option.
 8. Receipt arrival removes the matching simulator spool item. Lost receipts cause replay and regeneration of the receipt, even if the first outbox row was already marked sent.
 
 This receipt mechanism is a project design, not a feature supplied automatically by MQTT. It adds bandwidth, disk and transaction cost that benchmarks must include.

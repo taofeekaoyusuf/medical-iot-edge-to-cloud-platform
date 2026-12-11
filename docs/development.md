@@ -74,3 +74,7 @@ See [gateway operations](gateway.md) for the implemented worker CLI, local Redis
 ## Stage 7 telemetry
 
 See [telemetry operations](telemetry.md). Full tests now require `make processor-up` and `make broker-up`. Processor and relay workers run independently; SQL and Redis data survive the existing shutdown targets.
+
+## Stage 8 local workers
+
+Use `make health-up` before the complete test suite. Run `make health-run` and `make notifications-run` in separate terminals alongside the gateway and telemetry workers. See [health operations](health.md) for inspection, acknowledgement, rules and limits.

@@ -2,7 +2,7 @@
 
 - Read the project README and applicable AGENTS.md before changing files.
 - Respect the user's approved scope. Explain proposed actions and obtain permission before starting each new stage; approval for a stage covers its described actions.
-- Stage 7 PostgreSQL telemetry persistence, deduplication and application commit receipts are approved. Obtain explicit permission before Stage 8 or any later stage.
+- Stage 8 device health tracking and operational notifications are approved. Obtain explicit permission before Stage 9 or any later stage.
 - Keep credentials, private keys, local environment files, generated data, and patient data out of Git.
 - Preserve existing files and user changes. Do not rename projects without permission.
 - Use short-lived work branches and focused commits. Review staged changes before committing.

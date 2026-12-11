@@ -1,6 +1,6 @@
 # MQTT and event contracts — proposed version 1
 
-Stage 3 implements the four telemetry event types in `src/medical_iot/contracts/events.py`. Stage 5 emits status hints and validates source receipts; backend status handling and receipt issuance remain later stages; no standalone JSON Schema files are published. See [development](../development.md) for validation entry points and limits.
+Stage 3 implements the four telemetry event types in `src/medical_iot/contracts/events.py`. Stage 5 emits status hints and validates source receipts; Stage 7 issues commit receipts and Stage 8 handles advisory status and health; no standalone JSON Schema files are published. See [development](../development.md) for validation entry points and limits.
 
 ## Transport topics and permissions
 
