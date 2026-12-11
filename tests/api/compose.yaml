@@ -1,0 +1,13 @@
+name: medical-iot-stage9
+services:
+  oidc:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    command: [start-dev, --import-realm, --hostname=http://127.0.0.1:18080]
+    ports: ['127.0.0.1:18080:8080']
+    volumes:
+      - ../../.local/api/realm.json:/opt/keycloak/data/import/realm.json:ro
+      - oidc-data:/opt/keycloak/data
+    mem_limit: 1g
+    cpus: 2
+volumes:
+  oidc-data:
