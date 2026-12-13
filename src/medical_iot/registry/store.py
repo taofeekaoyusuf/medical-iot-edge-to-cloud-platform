@@ -35,13 +35,19 @@ class Registry:
         )
 
     def submit(
-        self, kind: str, identity: str, payload: dict, key: str, actor: str = "local-admin"
+        self,
+        kind: str,
+        identity: str,
+        payload: dict,
+        key: str,
+        actor: str = "local-admin",
+        scope: str | None = None,
     ) -> dict:
         device_id(identity)
         key = UUID(key)
         if kind not in {"register", "rotate", "disable"}:
             raise ValueError("unknown operation")
-        route = f"{kind}:{identity}"
+        route = scope or f"{kind}:{identity}"
         digest = hashlib.sha256(
             json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()

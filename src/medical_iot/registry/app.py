@@ -73,7 +73,7 @@ def create_app(registry: Registry | None = None, token: str | None = None) -> Fa
     app.add_middleware(BodyLimit)
 
     def admin(authorization: str = Header(default="")):
-        # Fixed local principal; never trust an actor or role supplied in the request body.
+        # Authenticate the owner-service caller before accepting its delegated actor header.
         if not secrets.compare_digest(authorization.encode(), ("Bearer " + token).encode()):
             raise HTTPException(401, "Authentication required")
 
@@ -96,27 +96,50 @@ def create_app(registry: Registry | None = None, token: str | None = None) -> Fa
     async def invalid_request(request, exc):
         return failure("INVALID_REQUEST", 422)
 
-    def submit(kind, identity, payload, key):
-        result = registry.submit(kind, identity, payload, str(key))
+    def submit(kind, identity, payload, key, actor):
+        result = registry.submit(
+            kind,
+            identity,
+            payload,
+            str(key),
+            actor=actor,
+            scope="register" if kind == "register" else None,
+        )
         return {"operation_id": str(result["operation_id"]), "status": result["status"]}
 
     @app.post("/internal/v1/devices", status_code=202, dependencies=[Depends(admin)])
-    def register(body: Register, idempotency_key: Annotated[UUID, Header()]):
-        return submit("register", body.device_id, body.model_dump(), idempotency_key)
+    def register(
+        body: Register,
+        idempotency_key: Annotated[UUID, Header()],
+        x_platform_actor: Annotated[str, Header(min_length=1, max_length=100)] = "local-admin",
+    ):
+        return submit(
+            "register", body.device_id, body.model_dump(), idempotency_key, x_platform_actor
+        )
 
     @app.post(
         "/internal/v1/devices/{identity}/credentials/rotate",
         status_code=202,
         dependencies=[Depends(admin)],
     )
-    def rotate(identity: str, body: Rotate, idempotency_key: Annotated[UUID, Header()]):
-        return submit("rotate", identity, body.model_dump(), idempotency_key)
+    def rotate(
+        identity: str,
+        body: Rotate,
+        idempotency_key: Annotated[UUID, Header()],
+        x_platform_actor: Annotated[str, Header(min_length=1, max_length=100)] = "local-admin",
+    ):
+        return submit("rotate", identity, body.model_dump(), idempotency_key, x_platform_actor)
 
     @app.post(
         "/internal/v1/devices/{identity}/disable", status_code=202, dependencies=[Depends(admin)]
     )
-    def disable(identity: str, body: Disable, idempotency_key: Annotated[UUID, Header()]):
-        return submit("disable", identity, body.model_dump(), idempotency_key)
+    def disable(
+        identity: str,
+        body: Disable,
+        idempotency_key: Annotated[UUID, Header()],
+        x_platform_actor: Annotated[str, Header(min_length=1, max_length=100)] = "local-admin",
+    ):
+        return submit("disable", identity, body.model_dump(), idempotency_key, x_platform_actor)
 
     @app.get("/internal/v1/operations/{oid}", dependencies=[Depends(admin)])
     def operation(oid: UUID):
@@ -125,6 +148,7 @@ def create_app(registry: Registry | None = None, token: str | None = None) -> Fa
             key: row[key]
             for key in [
                 "operation_id",
+                "actor",
                 "device_id",
                 "kind",
                 "status",
