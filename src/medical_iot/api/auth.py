@@ -68,7 +68,14 @@ class Verifier:
                         if not keys:
                             raise ValueError("No signing keys")
                         self.keys, self.loaded = keys, now
-                    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+                    except (
+                        httpx.HTTPError,
+                        ValueError,
+                        KeyError,
+                        TypeError,
+                        AttributeError,
+                        jwt.PyJWTError,
+                    ) as exc:
                         raise ApiError("IDENTITY_UNAVAILABLE", 503) from exc
             if kid not in self.keys:
                 raise ApiError("INVALID_TOKEN", 401)

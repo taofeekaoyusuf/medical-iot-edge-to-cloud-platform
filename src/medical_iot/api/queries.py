@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 from medical_iot.api.auth import ApiError
 from medical_iot.api.cursors import Cursors
-from medical_iot.contracts.events import device_identity
+from medical_iot.contracts.events import device_identity, utc_timestamp
 from medical_iot.processor.store import Store
 
 DEVICE = """SELECT d.device_id,d.status AS registration_status,d.label,
@@ -70,12 +70,12 @@ class Queries(Store):
             identity = filters["device_id"]
             device_identity(identity)
             end = (
-                datetime.fromisoformat(filters["to"])
+                datetime.fromisoformat(utc_timestamp(filters["to"]))
                 if filters.get("to")
                 else datetime.fromisoformat(as_of)
             )
             start = (
-                datetime.fromisoformat(filters["from"])
+                datetime.fromisoformat(utc_timestamp(filters["from"]))
                 if filters.get("from")
                 else end - timedelta(hours=1)
             )

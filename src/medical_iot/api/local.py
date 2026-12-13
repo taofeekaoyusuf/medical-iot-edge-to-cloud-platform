@@ -2,6 +2,7 @@
 
 import json
 import secrets
+import tempfile
 from pathlib import Path
 
 import psycopg
@@ -27,7 +28,6 @@ def initialize():
         "postgres-password",
         "cursor-key",
         "notification-token",
-        "keycloak-admin-password",
         "viewer-password",
         "operator-password",
         "administrator-password",
@@ -107,3 +107,12 @@ def postgres_url():
         user="api_reader",
         password=(runtime() / "postgres-password").read_text(),
     )
+
+
+def save_token(role, token):
+    if role not in ("viewer", "operator", "administrator"):
+        raise ValueError("Unknown local role")
+    directory = runtime()
+    with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as temporary:
+        temporary.write(token)
+    Path(temporary.name).replace(directory / (role + "-token"))

@@ -11,7 +11,7 @@ format:
 	uv run --locked ruff format src experiments tests migrations
 
 test-unit:
-	uv run --locked pytest -m "not mqtt and not registry and not gateway and not processor" -q
+	uv run --locked pytest -m "not mqtt and not registry and not gateway and not processor and not api" -q
 
 # Full suite deliberately fails if the local broker has not been started.
 test:
@@ -74,3 +74,21 @@ health-run:
 
 notifications-run:
 	uv run --locked python -m medical_iot.health notify --seconds 60
+
+.PHONY: api-up api-down api-run registry-api-run notifications-api-run
+api-up: health-up
+	uv run --locked python -m medical_iot.api init
+	docker compose -f tests/api/compose.yaml up -d
+	uv run --locked python -m medical_iot.api wait
+
+api-down:
+	docker compose -f tests/api/compose.yaml down
+
+api-run:
+	uv run --locked uvicorn medical_iot.api.app:create_app --factory --host 127.0.0.1 --port 18083 --no-access-log --limit-concurrency 32
+
+registry-api-run:
+	uv run --locked uvicorn medical_iot.registry.app:create_app --factory --host 127.0.0.1 --port 18081 --no-access-log --limit-concurrency 16
+
+notifications-api-run:
+	uv run --locked uvicorn medical_iot.health.app:create_app --factory --host 127.0.0.1 --port 18082 --no-access-log --limit-concurrency 16

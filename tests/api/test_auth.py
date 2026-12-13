@@ -77,3 +77,30 @@ def test_key_failure_fails_closed(signing):
     with pytest.raises(ApiError) as error:
         Verifier(fail).verify(token(key))
     assert error.value.status == 503
+
+
+def test_unknown_key_refresh_is_bounded(signing):  # noqa: F811
+    key, verify = signing
+    original = verify.fetch
+    calls = []
+
+    def fetch():
+        calls.append(True)
+        return original()
+
+    verify.fetch = fetch
+    verify.verify(token(key))
+    raw = token(key)[7:]
+    claims = jwt.decode(raw, options={"verify_signature": False})
+    unknown = "Bearer " + jwt.encode(claims, key, algorithm="RS256", headers={"kid": "unknown"})
+    for _ in range(10):
+        with pytest.raises(ApiError):
+            verify.verify(unknown)
+    assert len(calls) == 1
+
+
+def test_malformed_key_document_fails_closed(signing):  # noqa: F811
+    key, _ = signing
+    with pytest.raises(ApiError) as error:
+        Verifier(lambda: {"keys": ["invalid"]}).verify(token(key))
+    assert error.value.status == 503
