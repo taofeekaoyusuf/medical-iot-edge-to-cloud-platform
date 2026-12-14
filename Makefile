@@ -92,3 +92,11 @@ registry-api-run:
 
 notifications-api-run:
 	uv run --locked uvicorn medical_iot.health.app:create_app --factory --host 127.0.0.1 --port 18082 --no-access-log --limit-concurrency 16
+
+.PHONY: monitoring-up monitoring-down monitoring-run
+monitoring-up:
+	docker compose -f monitoring/compose.yaml up -d
+monitoring-down:
+	docker compose -f monitoring/compose.yaml down
+monitoring-run:
+	uv run --locked python -m medical_iot.monitoring

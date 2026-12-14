@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) and Stage 9 (T13–T14) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) and Stage 10 (T15–T16) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -218,7 +218,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T15: Service metrics
 
-- [ ] Implement after permission.
+- [x] Verified in [Stage 10](../docs/evidence/stage10-monitoring.md).
 
 **Reason:** Measure latency, outcomes and recovery without excessive cardinality.
 
@@ -232,7 +232,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T16: Dashboards and alerts
 
-- [ ] Implement after permission.
+- [x] Verified in [Stage 10](../docs/evidence/stage10-monitoring.md).
 
 **Reason:** Expose health, resource pressure and backlog in one local view.
 

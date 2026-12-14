@@ -14,6 +14,7 @@ from medical_iot.contracts.events import (
     utc_timestamp,
     validate_event,
 )
+from medical_iot.monitoring import report
 
 REASONS = {
     "SCHEMA_INVALID",
@@ -150,12 +151,14 @@ class Spool:
                 or stats["pending_bytes"] + len(payload) > self.max_bytes
             ):
                 self.count("overflow")
+                report("simulator", "overflow")
                 return False
             generated = datetime.fromisoformat(event.timestamp).timestamp()
             self.db.execute(
                 "INSERT INTO events VALUES (?,?,?,?,?,?)",
                 (event.event_id, event.device_id, payload, generated, now, event.event_type),
             )
+        report("simulator", "generated")
         return True
 
     def expire(self, now: float) -> int:
@@ -164,6 +167,7 @@ class Spool:
                 "DELETE FROM events WHERE generated < ?", (now - 86400,)
             ).rowcount
             self.count("expired", changed)
+        report("simulator", "expired", changed)
         return changed
 
     def due(self, identity: str, now: float, limit: int = 10) -> list[sqlite3.Row]:
@@ -222,4 +226,6 @@ class Spool:
                 self.count(counter)
                 if counter == "rejected":
                     self.count("rejected_" + data["reason_code"])
+        if removed:
+            report("simulator", counter)
         return bool(removed)

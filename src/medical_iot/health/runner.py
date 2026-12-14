@@ -6,6 +6,7 @@ import random
 from medical_iot.health.incidents import Incidents
 from medical_iot.health.local import postgres_url, redis_client
 from medical_iot.health.store import Store
+from medical_iot.monitoring import report
 from medical_iot.processor.consumer import Consumer
 from medical_iot.processor.runner import TRANSIENT
 
@@ -34,6 +35,7 @@ async def run(action, seconds=60):
             try:
                 if incidents is not None:
                     if await asyncio.to_thread(incidents.once):
+                        report("notifications", "processed")
                         counts["processed"] += 1
                     else:
                         await asyncio.sleep(0.1)
@@ -49,6 +51,7 @@ async def run(action, seconds=60):
                         if item:
                             try:
                                 await consumer.handle(item)
+                                report("health", "processed")
                                 counts["processed"] += 1
                             except ValueError, TypeError, KeyError, AttributeError:
                                 # Retain bad transport records for inspection, never ACK on failure.
@@ -57,6 +60,7 @@ async def run(action, seconds=60):
                         await asyncio.sleep(0.1)
                 failures = 0
             except TRANSIENT:
+                report("health" if client else "notifications", "retry")
                 counts["retries"] += 1
                 failures += 1
                 await asyncio.sleep(

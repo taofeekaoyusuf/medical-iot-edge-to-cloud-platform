@@ -2,7 +2,7 @@
 
 A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
 
-**Status: Stage 9 local authorized API implemented.** FastAPI exposes bounded fleet queries and role-protected administration using local Keycloak access tokens. Registry and notification owner APIs retain mutation and audit responsibilities. Centralized monitoring remains Stage 10 work. Future cloud architecture is documented; no cloud resources are provisioned.
+**Status: Stage 10 local monitoring implemented.** FastAPI exposes bounded fleet queries and role-protected administration using local Keycloak access tokens. Registry and notification owner APIs retain mutation and audit responsibilities. [Local monitoring](docs/monitoring.md) adds Prometheus, Grafana and sampled JSON logs. Future cloud architecture is documented; no cloud resources are provisioned.
 
 ## Read the design
 
@@ -49,4 +49,4 @@ make registry-down
 
 See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 10 and later stages require new permission.
+The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 11 and later stages require new permission.

@@ -7,6 +7,7 @@ import psycopg
 from medical_iot.contracts.events import EventValidationError
 from medical_iot.gateway.local import registry_url
 from medical_iot.gateway.validation import observation
+from medical_iot.monitoring import report
 
 
 async def registered(identity: str) -> bool:
@@ -37,10 +38,16 @@ class Admission:
             # Poison traffic must not loop forever in the MQTT session. Count reasons
             # without logging raw payloads; do not fabricate a database commit receipt.
             self.counts["rejected_" + exc.code] += 1
+            report("gateway", "rejected")
             if packet.qos == 1:
                 ack(packet)
             return
-        await self.buffer.append(stream, record)
+        try:
+            await self.buffer.append(stream, record)
+        except Exception:
+            report("gateway", "failed")
+            raise
+        report("gateway", "enqueued")
         self.counts["enqueued"] += 1
         ack(packet)  # On timeout/error before this line the subscription ACK is withheld.
         self.counts["acknowledged"] += 1

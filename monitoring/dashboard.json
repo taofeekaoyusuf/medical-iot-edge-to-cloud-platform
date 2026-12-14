@@ -1,0 +1,244 @@
+{
+  "title": "Medical IoT \u00b7 Local operations",
+  "uid": "iot-local",
+  "schemaVersion": 40,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Collector and dependencies",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"platform\"} or iot_probe_success",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Device health snapshots",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iot_devices and on(instance) iot_probe_success{dependency=\"postgres\"} == 1",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Retained stream entries",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iot_stream_entries and on(instance) iot_probe_success{dependency=\"redis\"} == 1",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Stream capacity used",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iot_stream_utilization_ratio and on(instance) iot_probe_success{dependency=\"redis\"} == 1",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Simulator outcomes since startup",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iot_events_total{service=\"simulator\"}",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Service operations per second",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(iot_events_total{service!=\"simulator\"}[1m])",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Mean operation time since startup",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "iot_duration_seconds_sum / clamp_min(iot_duration_seconds_count,1)",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Collector scrape duration",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "local"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "scrape_duration_seconds",
+          "legendFormat": "{{dependency}} {{state}} {{stream}} {{service}} {{outcome}} {{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

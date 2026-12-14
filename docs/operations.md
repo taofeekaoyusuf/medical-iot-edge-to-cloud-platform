@@ -1,6 +1,6 @@
 # Operations, observability and recovery
 
-Status: intended operating behavior and future runbook requirements. No platform commands exist yet.
+See [local monitoring](monitoring.md) for implemented signals and commands. The broader targets below remain proposals.
 
 ## Metrics and dashboards
 

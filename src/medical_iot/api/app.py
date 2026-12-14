@@ -1,5 +1,6 @@
 """Role-protected version-one application API; no device-control routes."""
 
+import time
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from medical_iot.api.owners import Owners
 from medical_iot.api.queries import Queries
 from medical_iot.contracts.events import device_identity
 from medical_iot.health.app import Acknowledgement
+from medical_iot.monitoring import report
 from medical_iot.registry.app import Disable, Register, Rotate
 
 
@@ -34,6 +36,24 @@ def create_app(reader=None, verifier=None, owners=None):
         redoc_url=None,
         openapi_url=None,
     )
+
+    @app.middleware("http")
+    async def observe(request, call_next):
+        started = time.monotonic()
+        outcome = "failed"
+        try:
+            response = await call_next(request)
+            status = response.status_code
+            if status < 400:
+                outcome = "ok"
+            elif status in (401, 403):
+                outcome = "denied"
+            elif status < 500:
+                outcome = "invalid"
+            return response
+        finally:
+            report("api", outcome, duration=time.monotonic() - started)
+
     install_errors(app)
     app.add_middleware(BodyLimit)
 

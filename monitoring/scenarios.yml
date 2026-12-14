@@ -1,0 +1,27 @@
+rule_files: [/etc/prometheus/alerts.yml]
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'iot_probe_success{dependency="redis",instance="local"}'
+        values: '1x16 0x5 1x2'
+      - series: 'iot_stream_utilization_ratio{stream="ingress",instance="local"}'
+        values: '0.8 0.9x20 0.1x3'
+    alert_rule_test:
+      - eval_time: 60s
+        alertname: StreamPressure
+        exp_alerts: []
+      - eval_time: 65s
+        alertname: StreamPressure
+        exp_alerts:
+          - exp_labels: {stream: ingress, instance: local}
+      - eval_time: 100s
+        alertname: StreamPressure
+        exp_alerts: []
+      - eval_time: 100s
+        alertname: DependencyDown
+        exp_alerts:
+          - exp_labels: {dependency: redis, instance: local}
+      - eval_time: 115s
+        alertname: DependencyDown
+        exp_alerts: []

@@ -1,0 +1,12 @@
+groups:
+  - name: platform
+    rules:
+      - alert: CollectorDown
+        expr: up{job="platform"} == 0
+        for: 10s
+      - alert: DependencyDown
+        expr: iot_probe_success == 0
+        for: 15s
+      - alert: StreamPressure
+        expr: iot_stream_utilization_ratio > 0.8 and on(instance) iot_probe_success{dependency="redis"} == 1
+        for: 1m

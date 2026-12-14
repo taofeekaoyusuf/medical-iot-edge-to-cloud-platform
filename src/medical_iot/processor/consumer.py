@@ -3,11 +3,13 @@
 import asyncio
 import hashlib
 import json
+import time
 from uuid import uuid4
 
 from redis.exceptions import ResponseError
 
 from medical_iot.contracts.events import unique_object
+from medical_iot.monitoring import report
 
 RETIRE = """
 local pending = redis.call('XPENDING',KEYS[1],ARGV[1],ARGV[3],ARGV[3],1)
@@ -106,6 +108,18 @@ class Consumer:
         )
 
     async def handle(self, item):
-        outcome = await self.persist(item)
+        started = time.monotonic()
+        try:
+            outcome = await self.persist(item)
+        except Exception:
+            if self.group == "telemetry-v1":
+                report("processor", "failed")
+            raise
+        if self.group == "telemetry-v1":
+            report(
+                "processor",
+                "committed" if outcome == "committed" else "rejected",
+                duration=time.monotonic() - started,
+            )
         await self.retire(item[0])
         return outcome

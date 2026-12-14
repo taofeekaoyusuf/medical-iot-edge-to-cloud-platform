@@ -1,0 +1,10 @@
+apiVersion: 1
+datasources:
+  - name: Local
+    uid: local
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    access: proxy
+    jsonData:
+      timeInterval: 5s
