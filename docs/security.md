@@ -1,6 +1,6 @@
 # Security and identity design
 
-Status: Stage 4 implements the local certificate/ACL/registry controls described in [the registry guide](registry.md). Public OIDC, cross-service roles for future services and production deployment hardening remain proposed. This is not medical-device certification or a compliance claim.
+Status: Stage 4 implements the local certificate/ACL/registry controls described in [the registry guide](registry.md). Stages 6–8 add restricted processing/health roles. Stage 9 implements local OIDC bearer validation, API roles and authenticated owner-service calls; see [the API guide](api.md). Production deployment hardening remains proposed. This is not medical-device certification or a compliance claim.
 
 ## Device enrollment and certificate lifecycle
 

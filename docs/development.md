@@ -78,3 +78,7 @@ See [telemetry operations](telemetry.md). Full tests now require `make processor
 ## Stage 8 local workers
 
 Use `make health-up` before the complete test suite. Run `make health-run` and `make notifications-run` in separate terminals alongside the gateway and telemetry workers. See [health operations](health.md) for inspection, acknowledgement, rules and limits.
+
+## Stage 9 API checks
+
+Run `make api-up` before the complete test suite. It starts the local OIDC issuer and prepares read/owner credentials. `make test-unit` excludes API tests requiring the issuer. See [API operations](api.md) for foreground servers, tokens and cleanup.

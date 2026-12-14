@@ -1,6 +1,6 @@
 # Application and registry API contracts
 
-Status: proposed public `/v1` REST API. Stage 4 implements a separate authenticated [local internal registry API](../registry.md) at `/internal/v1`, including CSR enrollment. OpenAPI and executable validators are deferred to implementation. JSON requests/responses use UTC RFC3339 timestamps. No pump-control endpoint is planned.
+Status: Stage 9 implements the local `/v1` REST API with Keycloak bearer authentication, role checks and typed OpenAPI. See [implemented behavior and limitations](../api.md), including manual registry reconciliation, pending/succeeded operation states and local-only password-grant test accounts. Stage 4 provides the authenticated [internal registry API](../registry.md); Stage 9 adds the notification owner API. The remaining text records design intent where the runbook identifies a refinement. JSON requests/responses use UTC RFC3339 timestamps. No pump-control endpoint is planned.
 
 ## Authorization
 

@@ -1,6 +1,6 @@
 # Stage 4 device identity and certificate lifecycle
 
-Stage 4 implements a local Device Registry backed by PostgreSQL, a development certificate authority, an authenticated internal administration API, and Mosquitto mutual TLS with per-device topic rules. The telemetry processor, simulator spool, public application API and cloud deployment remain later stages.
+Stage 4 implements a local Device Registry backed by PostgreSQL, a development certificate authority, an authenticated internal administration API, and Mosquitto mutual TLS with per-device topic rules. Later stages add the simulator, telemetry persistence and [authorized application API](api.md); cloud deployment remains unimplemented.
 
 ## Start, verify and stop
 
@@ -30,7 +30,7 @@ Start in a separate terminal:
 uv run --locked uvicorn medical_iot.registry.app:create_app --factory --host 127.0.0.1 --port 8001
 ```
 
-The generated bearer token is read from `.local/registry/admin-token`. Every `/internal/v1` route checks this token, and the actor is always `local-admin`; callers cannot supply a role. There is no public anonymous registration endpoint. Local HTTP is loopback-only; do not expose this service over a network. The public OIDC role-based API remains Stage 9 work.
+The generated bearer token is read from `.local/registry/admin-token`. Every `/internal/v1` route checks this token. The default actor is `local-admin`; the authenticated Stage 9 API service may delegate its verified actor using `X-Platform-Actor`. This header is trusted only behind the internal service-token boundary; the public API ignores caller-supplied actor headers. There is no public anonymous registration endpoint. Local HTTP is loopback-only; do not expose this service over a network. See the [Stage 9 guide](api.md) for the public OIDC role-based API.
 
 | Method / path | Request | Result |
 |---|---|---|

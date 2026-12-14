@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) and Stage 8 (T11–T12) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) and Stage 9 (T13–T14) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -188,7 +188,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T13: Authorized read API
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 9.
 
 **Reason:** Expose useful paginated device and fleet queries.
 
@@ -202,7 +202,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T14: Administrative API operations
 
-- [ ] Implement after permission.
+- [x] Implemented and verified in Stage 9.
 
 **Reason:** Route lifecycle changes to owners with idempotency and audit.
 
@@ -392,3 +392,7 @@ See [telemetry evidence](../docs/evidence/stage7-telemetry.md) for transaction, 
 ## Stage 8 verification record
 
 See [health evidence](../docs/evidence/stage8-health.md) for ordering, expiry, incident recovery and final verification. Stage 9 requires explicit permission.
+
+## Stage 9 verification record
+
+See [API evidence](../docs/evidence/stage9-api.md) for authorization, pagination, owner-service idempotency and final checks. Stage 10 requires explicit permission.

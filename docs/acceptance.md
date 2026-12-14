@@ -55,6 +55,8 @@ Before deployment approval: choose provider, region, queue durability, broker av
 
 ## Verification status
 
-Stage 3 adds executable contract tests supporting part of AC-02, and small plaintext MQTT replay/connection experiments. These do not complete any full-platform AC-01 through AC-18 gate. Stage 4 additionally verifies local registration persistence, certificate/ACL isolation, immediate rotation/revocation and runtime database permissions; see [identity evidence](evidence/stage4-identity.md). Public OIDC and full fleet acceptance remain incomplete. Cloud runtime gates remain NOT RUN. Review [MQTT evidence](evidence/mqtt-feasibility.md) and [tasks/todo.md](../tasks/todo.md) for the precise completed scope.
+Stage 3 adds executable contract tests supporting part of AC-02, and small plaintext MQTT replay/connection experiments. These do not complete any full-platform AC-01 through AC-18 gate. Stage 4 additionally verifies local registration persistence, certificate/ACL isolation, immediate rotation/revocation and runtime database permissions; see [identity evidence](evidence/stage4-identity.md). Stage 9 adds local OIDC and role-protected API tests supporting AC-03; full fleet acceptance remains incomplete. Cloud runtime gates remain NOT RUN. Review [MQTT evidence](evidence/mqtt-feasibility.md) and [tasks/todo.md](../tasks/todo.md) for the precise completed scope.
 
 Stage 8 adds deterministic health ordering, heartbeat expiry, battery hysteresis and transactional incident tests supporting AC-06 and AC-13; see [health evidence](evidence/stage8-health.md). Fleet-scale latency and availability targets remain unverified.
+
+Stage 9 API and owner-service evidence is recorded in [API verification](evidence/stage9-api.md). This does not establish AC-07 API latency under fleet load.

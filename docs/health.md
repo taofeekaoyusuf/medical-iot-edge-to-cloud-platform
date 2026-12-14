@@ -29,7 +29,7 @@ uv run --locked python -m medical_iot.health list --device-id PUMP-00001
 uv run --locked python -m medical_iot.health ack --incident-id <incident-uuid> --actor local-operator
 ```
 
-The actor is an audit label supplied by the local operator, not an authenticated public identity. File-protected local credentials authorize these commands. A public authorized API is Stage 9 work.
+The actor is an audit label supplied by the local operator, not an authenticated public identity. File-protected local credentials authorize these commands. The [Stage 9 application API](api.md) provides OIDC-authorized access and derives acknowledgement actors from verified tokens.
 
 ## Health rules
 
@@ -69,6 +69,6 @@ Sweepers lock due snapshots in batches of at most 100 and skip rows claimed by a
 - Redis AOF can lose recently published domain/status records during abrupt host failure. A domain outbox row already marked delivered is not automatically replayed to rebuild health; no automatic SQL backfill/rebuild command is implemented.
 - Domain events deleted from SQL before downstream consumption would be invalid; no SQL retention worker is implemented. Preserve authoritative history until consumers finish.
 - The health database role cannot mutate telemetry; the notification role cannot read it. The Redis health user is restricted to domain/status keys. Credentials remain in ignored `.local/health`.
-- Health/incident history and delivered transitions have no automated retention. Monitoring dashboards, public API authorization, cloud deployment and fleet load validation remain later work.
+- Health/incident history and delivered transitions have no automated retention. Public API authorization is implemented in Stage 9; monitoring dashboards, cloud deployment and fleet load validation remain later work.
 
 Stop local services with `make gateway-down broker-down registry-down`; named volumes and private credentials remain intact. See [Stage 8 evidence](evidence/stage8-health.md) for verified results.
