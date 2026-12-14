@@ -98,7 +98,7 @@ services:
       <<: *check
       test: ["CMD","python","probe.py","18083/health/ready"]
   collector:
-    environment: {IOT_DEMO: "1"}
+    environment: {IOT_DEMO: "1", IOT_SIGNAL_HOST: "0.0.0.0"}
     <<: *worker
     command: python -m medical_iot.monitoring
     volumes:

@@ -17,7 +17,7 @@ OUTCOMES = {
     "notifications": ("processed", "retry"),
     "api": ("ok", "denied", "invalid", "failed"),
 }
-ADDRESS = ("127.0.0.1", 19101)
+ADDRESS = (os.getenv("IOT_SIGNAL_HOST", "127.0.0.1"), 19101)
 
 
 def report(service, outcome, count=1, duration=None):

@@ -21,7 +21,7 @@ def module(name, *args):
     subprocess.run([sys.executable, "-m", "medical_iot." + name, *args], check=True)
 
 
-def up():
+def up(*options):
     from medical_iot.health import local as health
     from medical_iot.processor import local as processor
     from medical_iot.registry import local
@@ -65,7 +65,7 @@ def up():
     compose("up", "-d", "broker", "redis", "oidc", "prometheus", "grafana")
     module("registry", "reconcile")
     module("api", "wait")
-    compose("up", "-d", "--wait", "--wait-timeout", "240")
+    compose("up", "-d", "--wait", "--wait-timeout", "240", *options)
 
 
 if __name__ == "__main__":
@@ -78,6 +78,8 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action == "up":
         up()
+    elif action == "kind-up":
+        up("--scale", "processor=0", "--scale", "health=0", "--scale", "notifications=0")
     elif action in ("smoke", "recover"):
         from check import check
 

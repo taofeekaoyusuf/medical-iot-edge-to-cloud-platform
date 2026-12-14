@@ -1,0 +1,89 @@
+{{- if or (lt (int .Values.replicas) 1) (gt (int .Values.replicas) 4) }}{{ fail "Use 1..4 processors" }}{{ end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: platform
+spec:
+  ports:
+    - {name: pg, port: 15432}
+    - {name: redis, port: 16379}
+    - {name: signals, port: 19101, protocol: UDP}
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: platform-local
+  labels:
+    kubernetes.io/service-name: platform
+    endpointslice.kubernetes.io/managed-by: medical-demo
+addressType: IPv4
+ports:
+  - {name: pg, port: 15432, protocol: TCP}
+  - {name: redis, port: 16379, protocol: TCP}
+  - {name: signals, port: 19101, protocol: UDP}
+endpoints:
+  - addresses: [{{ required "Supply Docker bridge address" .Values.endpoint | quote }}]
+    conditions: {ready: true}
+{{- range $name, $action := dict "processor" "processor consume" "health" "health consume" "notifications" "health notify" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ if eq $name "processor" }}{{ $.Values.replicas }}{{ else }}1{{ end }}
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: {{ $.Values.image }}
+          imagePullPolicy: Never
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              mkdir -p .local/{{ if eq $name "processor" }}processor{{ else }}health{{ end }}
+              cp --remove-destination /credentials/* .local/{{ if eq $name "processor" }}processor{{ else }}health{{ end }}/
+              export IOT_SIGNAL_HOST="$PLATFORM_SERVICE_HOST"
+              exec python -m medical_iot.{{ $action }} --seconds 3600
+          env:
+            - {name: IOT_SERVICE_HOST, value: platform}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          livenessProbe:
+            exec: {command: ["/bin/sh", "-ec", "kill -0 1"]}
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command:
+                - python
+                - -c
+                - "import socket; [socket.create_connection(('platform',p),2).close() for p in {{ if eq $name "notifications" }}[15432]{{ else }}[15432,16379]{{ end }}]"
+            periodSeconds: 10
+            timeoutSeconds: 6
+          volumeMounts:
+            - {name: state, mountPath: /app/.local}
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+      volumes:
+        - name: state
+          emptyDir: {medium: Memory, sizeLimit: 1Mi}
+        - name: credentials
+          secret: {secretName: {{ $name }}, defaultMode: 288}
+{{- end }}

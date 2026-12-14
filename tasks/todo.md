@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) and Stage 11 (T17) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) Stage 11 (T17) and Stage 12 (T18–T19) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -262,7 +262,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T18: Local Kubernetes deployment
 
-- [ ] Implement after permission.
+- [x] Verified in [Stage 12](../docs/evidence/scaling.md).
 
 **Reason:** Run the same platform contracts under Kubernetes scheduling.
 
@@ -276,11 +276,11 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T19: Autoscaling demonstration
 
-- [ ] Implement after permission.
+- [x] Verified in [Stage 12](../docs/evidence/scaling.md).
 
 **Reason:** Show bounded replica growth and recovery under backlog.
 
-**Tools:** HPA, metrics adapter or KEDA after selection. **Dependencies:** T18. **Scope:** 1–4 proposed files.
+**Tools:** Local Prometheus controller and kubectl. **Dependencies:** T18. **Scope:** 1–4 proposed files.
 
 **Likely files:** infrastructure/helm/templates/scaling.yaml; tests/scenarios/scaling.py; docs/evidence/scaling.md.
 

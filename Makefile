@@ -4,11 +4,11 @@ setup:
 	uv sync --locked
 
 lint:
-	uv run --locked ruff check src experiments tests migrations demo
-	uv run --locked ruff format --check src experiments tests migrations demo
+	uv run --locked ruff check src experiments tests migrations demo infrastructure
+	uv run --locked ruff format --check src experiments tests migrations demo infrastructure
 
 format:
-	uv run --locked ruff format src experiments tests migrations demo
+	uv run --locked ruff format src experiments tests migrations demo infrastructure
 
 test-unit:
 	uv run --locked pytest -m "not mqtt and not registry and not gateway and not processor and not api" -q
@@ -116,3 +116,16 @@ demo-down demo-status demo-reconcile demo-smoke demo-recover:
 demo-restart:
 	uv run --locked python demo/run.py restart
 	$(MAKE) demo-smoke
+
+.PHONY: kind-up kind-status kind-down kind-watch kind-verify
+kind-up kind-status kind-down:
+	bash infrastructure/kind.sh $(@:kind-%=%)
+
+kind-watch:
+	uv run --locked python infrastructure/scaling.py watch
+
+kind-verify:
+	$(MAKE) demo-smoke
+	uv run --locked python infrastructure/scaling.py verify
+	$(MAKE) demo-smoke
+	uv run --locked python monitoring/verify.py

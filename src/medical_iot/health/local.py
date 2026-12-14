@@ -1,5 +1,6 @@
 """Provision separate local health-worker and incident-worker database credentials."""
 
+import os
 import secrets
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def postgres_url(role="health"):
     if role not in ("health", "notifications"):
         raise ValueError("Unknown health role")
     return psycopg.conninfo.make_conninfo(
-        host="127.0.0.1",
+        host=os.getenv("IOT_SERVICE_HOST", "127.0.0.1"),
         port=15432,
         dbname="registry",
         user=role + "_worker",
@@ -78,7 +79,7 @@ def postgres_url(role="health"):
 
 def redis_client():
     return Redis(
-        host="127.0.0.1",
+        host=os.getenv("IOT_SERVICE_HOST", "127.0.0.1"),
         port=16379,
         username="health",
         password=(runtime() / "redis-password").read_text(),

@@ -1,5 +1,6 @@
 """Local-only credentials for separate processor and receipt-relay principals."""
 
+import os
 import secrets
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def postgres_url(role="processor"):
     if role not in ("processor", "relay"):
         raise ValueError("Unknown telemetry role")
     return psycopg.conninfo.make_conninfo(
-        host="127.0.0.1",
+        host=os.getenv("IOT_SERVICE_HOST", "127.0.0.1"),
         port=15432,
         dbname="registry",
         user="telemetry_" + role,
@@ -97,7 +98,7 @@ def redis_client(role="processor"):
     if role not in ("processor", "relay"):
         raise ValueError("Unknown telemetry role")
     return Redis(
-        host="127.0.0.1",
+        host=os.getenv("IOT_SERVICE_HOST", "127.0.0.1"),
         port=16379,
         username=role,
         password=(runtime() / f"{role}-redis-password").read_text(),
