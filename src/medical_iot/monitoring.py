@@ -115,7 +115,7 @@ async def main():
     backlog = Gauge("iot_stream_entries", "Retained entries", ["stream"])
     pressure = Gauge("iot_stream_utilization_ratio", "Default capacity used", ["stream"])
     up = Gauge("iot_probe_success", "Last collection succeeded", ["dependency"])
-    start_http_server(19100, addr="127.0.0.1")
+    start_http_server(19100, addr="0.0.0.0" if os.getenv("IOT_DEMO") == "1" else "127.0.0.1")
     async with asyncio.TaskGroup() as group, redis_client() as client:
         group.create_task(receive(signals))
         while True:

@@ -34,7 +34,7 @@ async def run(action, seconds=60):
     counts = {"processed": 0, "retries": 0}
     publisher = None
     consumer = Consumer(client, Store(postgres_url())) if action == "consume" else None
-    outbox = Outbox(postgres_url("relay"))
+    outbox = Outbox(postgres_url("relay")) if action == "relay" else None
     failures = 0
     try:
         while loop.time() < deadline:

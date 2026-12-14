@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) and Stage 10 (T15–T16) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) and Stage 11 (T17) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -246,7 +246,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T17: Full Compose demonstration
 
-- [ ] Implement after permission.
+- [x] Verified in [Stage 11](../docs/evidence/stage11-demo.md).
 
 **Reason:** Provide a repeatable local stack with bounded resources.
 

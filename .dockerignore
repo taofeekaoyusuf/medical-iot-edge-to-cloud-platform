@@ -1,0 +1,7 @@
+**
+!src/
+!src/medical_iot/
+!src/medical_iot/**/*.py
+!demo/
+!demo/requirements.txt
+!demo/probe.py

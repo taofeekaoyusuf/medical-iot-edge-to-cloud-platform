@@ -4,11 +4,11 @@ setup:
 	uv sync --locked
 
 lint:
-	uv run --locked ruff check src experiments tests migrations
-	uv run --locked ruff format --check src experiments tests migrations
+	uv run --locked ruff check src experiments tests migrations demo
+	uv run --locked ruff format --check src experiments tests migrations demo
 
 format:
-	uv run --locked ruff format src experiments tests migrations
+	uv run --locked ruff format src experiments tests migrations demo
 
 test-unit:
 	uv run --locked pytest -m "not mqtt and not registry and not gateway and not processor and not api" -q
@@ -100,3 +100,19 @@ monitoring-down:
 	docker compose -f monitoring/compose.yaml down
 monitoring-run:
 	uv run --locked python -m medical_iot.monitoring
+
+.PHONY: demo-build demo-up demo-down demo-status demo-reconcile demo-smoke demo-recover
+demo-build:
+	uv export --locked --no-dev --no-emit-project -o demo/requirements.txt > /dev/null
+	docker build -t medical-iot-demo:11 -f demo/Dockerfile .
+
+demo-up: demo-build
+	uv run --locked python demo/run.py up
+
+demo-down demo-status demo-reconcile demo-smoke demo-recover:
+	uv run --locked python demo/run.py $(@:demo-%=%)
+
+.PHONY: demo-restart
+demo-restart:
+	uv run --locked python demo/run.py restart
+	$(MAKE) demo-smoke

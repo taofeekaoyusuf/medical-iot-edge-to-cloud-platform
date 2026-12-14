@@ -1,0 +1,161 @@
+name: medical-iot-stage11
+x-worker: &worker
+  image: medical-iot-demo:11
+  network_mode: service:postgres
+  user: "${DEMO_UID:?use make demo-up}:${DEMO_GID:?use make demo-up}"
+  init: true
+  restart: unless-stopped
+  mem_limit: 192m
+  cpus: 0.5
+  pids_limit: 64
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: {max-size: "5m", max-file: "2"}
+  healthcheck: &check
+    test: ["CMD", "python", "probe.py", "worker"]
+    interval: 15s
+    timeout: 8s
+    retries: 5
+services:
+  postgres:
+    extends: {file: ../tests/registry/compose.yaml, service: postgres}
+    ports: !override ["127.0.0.1:15432:15432","127.0.0.1:18884:18884","127.0.0.1:18080:18080","127.0.0.1:18083:18083","127.0.0.1:19100:19100"]
+    environment: {PGPORT: "15432"}
+    command: ["postgres","-p","15432"]
+  broker:
+    extends: {file: ../tests/registry/compose.yaml, service: broker}
+    network_mode: service:postgres
+    ports: !reset []
+    volumes: !override ["../.local/stage11/.local/registry/broker:/mosquitto/config:ro"]
+    healthcheck:
+      test: ["CMD-SHELL","grep -qi ':49C4 ' /proc/net/tcp /proc/net/tcp6"]
+      interval: 10s
+  volume-init:
+    extends: {file: ../tests/gateway/compose.yaml, service: volume-init}
+    cpus: 0.25
+  redis:
+    extends: {file: ../tests/gateway/compose.yaml, service: redis}
+    network_mode: service:postgres
+    ports: !reset []
+    command: ["/config/redis.conf","--port","16379"]
+    volumes: !override ["../.local/stage11/.local/gateway:/config:ro","redis-data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL","REDISCLI_AUTH=$$(cat /config/redis-admin-password) redis-cli -p 16379 --user admin ping | grep -q PONG"]
+  oidc:
+    extends: {file: ../tests/api/compose.yaml, service: oidc}
+    network_mode: service:postgres
+    ports: !reset []
+    environment: {KC_HTTP_PORT: "18080"}
+    volumes: !override ["../.local/stage11/.local/api/realm.json:/opt/keycloak/data/import/realm.json:ro","oidc-data:/opt/keycloak/data"]
+    healthcheck:
+      test: ["CMD","bash","-c","exec 3<>/dev/tcp/127.0.0.1/18080"]
+      interval: 10s
+      start_period: 180s
+  prometheus:
+    extends: {file: ../monitoring/compose.yaml, service: prometheus}
+    cpus: 0.5
+    volumes:
+      - metrics:/prometheus
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+  grafana:
+    extends: {file: ../monitoring/compose.yaml, service: grafana}
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:3000/api/health"]
+      interval: 10s
+  registry:
+    <<: *worker
+    command: python -m uvicorn medical_iot.registry.app:create_app --factory --port 18081 --no-access-log
+    volumes:
+      - ../.local/stage11/.local/registry:/app/.local/registry:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","probe.py","18081/health/ready"]
+  notifications-api:
+    <<: *worker
+    command: python -m uvicorn medical_iot.health.app:create_app --factory --port 18082 --no-access-log
+    volumes:
+      - ../.local/stage11/.local/health/notifications-password:/app/.local/health/notifications-password:ro
+      - ../.local/stage11/.local/api/notification-token:/app/.local/api/notification-token:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","probe.py","18082"]
+  api:
+    <<: *worker
+    command: python -m uvicorn medical_iot.api.app:create_app --factory --host 0.0.0.0 --port 18083 --no-access-log --limit-concurrency 32
+    volumes:
+      - ../.local/stage11/.local/api/cursor-key:/app/.local/api/cursor-key:ro
+      - ../.local/stage11/.local/api/postgres-password:/app/.local/api/postgres-password:ro
+      - ../.local/stage11/.local/api/notification-token:/app/.local/api/notification-token:ro
+      - ../.local/stage11/.local/registry/owner.json:/app/.local/registry/owner.json:ro
+      - ../.local/stage11/.local/registry/admin-token:/app/.local/registry/admin-token:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","probe.py","18083/health/ready"]
+  collector:
+    environment: {IOT_DEMO: "1"}
+    <<: *worker
+    command: python -m medical_iot.monitoring
+    volumes:
+      - ../.local/stage11/.local/gateway/redis-password:/app/.local/gateway/redis-password:ro
+      - ../.local/stage11/.local/api/postgres-password:/app/.local/api/postgres-password:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","probe.py","19100/metrics"]
+  gateway:
+    <<: *worker
+    command: python -m medical_iot.gateway run --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/gateway/redis-password:/app/.local/gateway/redis-password:ro
+      - ../.local/stage11/.local/gateway/postgres-password:/app/.local/gateway/postgres-password:ro
+      - ../.local/stage11/.local/registry/owner.json:/app/.local/registry/owner.json:ro
+      - ../.local/stage11/.local/registry/gateway.pem:/app/.local/registry/gateway.pem:ro
+      - ../.local/stage11/.local/registry/gateway.key:/app/.local/registry/gateway.key:ro
+      - ../.local/stage11/.local/registry/broker/ca.pem:/app/.local/registry/broker/ca.pem:ro
+  processor:
+    <<: *worker
+    command: python -m medical_iot.processor consume --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/processor/processor-redis-password:/app/.local/processor/processor-redis-password:ro
+      - ../.local/stage11/.local/processor/processor-postgres-password:/app/.local/processor/processor-postgres-password:ro
+  relay:
+    <<: *worker
+    command: python -m medical_iot.processor relay --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/processor/relay-redis-password:/app/.local/processor/relay-redis-password:ro
+      - ../.local/stage11/.local/processor/relay-postgres-password:/app/.local/processor/relay-postgres-password:ro
+      - ../.local/stage11/.local/processor/receipts.pem:/app/.local/processor/receipts.pem:ro
+      - ../.local/stage11/.local/processor/receipts.key:/app/.local/processor/receipts.key:ro
+      - ../.local/stage11/.local/registry/owner.json:/app/.local/registry/owner.json:ro
+      - ../.local/stage11/.local/registry/broker/ca.pem:/app/.local/registry/broker/ca.pem:ro
+  health:
+    <<: *worker
+    command: python -m medical_iot.health consume --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/health/health-password:/app/.local/health/health-password:ro
+      - ../.local/stage11/.local/health/redis-password:/app/.local/health/redis-password:ro
+  notifications:
+    <<: *worker
+    command: python -m medical_iot.health notify --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/health/notifications-password:/app/.local/health/notifications-password:ro
+  simulator:
+    <<: *worker
+    command: python -m medical_iot.simulator run --count 1 --credentials .local/devices --spool .local/spool --seconds 3600
+    volumes:
+      - ../.local/stage11/.local/devices:/app/.local/devices:ro
+      - ../.local/stage11/.local/registry/broker/ca.pem:/app/.local/registry/broker/ca.pem:ro
+      - ../.local/stage11/.local/spool:/app/.local/spool:rw
+volumes:
+  registry-data:
+  redis-data:
+  oidc-data:
+  metrics:
+secrets:
+  database-password:
+    file: ../.local/stage11/.local/registry/database-password
