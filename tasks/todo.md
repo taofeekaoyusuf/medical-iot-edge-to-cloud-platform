@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) Stage 11 (T17) and Stage 12 (T18–T19) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) Stage 11 (T17) Stage 12 (T18–T19) and Stage 13 (T20–T22) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -292,7 +292,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T20: Load and accounting experiments
 
-- [ ] Implement after permission.
+- [x] Local drill completed. See [results and open targets](../docs/evidence/stage13.md).
 
 **Reason:** Measure actual connections and reconcile all event outcomes.
 
@@ -306,7 +306,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T21: Failure and security experiments
 
-- [ ] Implement after permission.
+- [x] Local drill completed. See [results and open targets](../docs/evidence/stage13.md).
 
 **Reason:** Demonstrate behavior at each failure boundary.
 
@@ -320,7 +320,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 ## T22: Backup and restore drill
 
-- [ ] Implement after permission.
+- [x] Local drill completed. See [results and open targets](../docs/evidence/stage13.md).
 
 **Reason:** Prove recoverability from selected backup without damaging the only data copy.
 

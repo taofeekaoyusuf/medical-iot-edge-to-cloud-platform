@@ -2,7 +2,7 @@
 
 A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
 
-**Status: Stage 12 local Kubernetes worker demonstration implemented.** FastAPI exposes bounded fleet queries and role-protected administration using local Keycloak access tokens. Registry and notification owner APIs retain mutation and audit responsibilities. [Local monitoring](docs/monitoring.md) adds Prometheus, Grafana and sampled JSON logs. Future cloud architecture is documented; no cloud resources are provisioned.
+**Status: Stage 13 local testing completed.** [Measurements](docs/evidence/stage13.md) cover 50 authenticated pumps, 1,000 plaintext MQTT clients and 50,000 offline identities. **Live fleet capacity remains unverified.** FastAPI exposes bounded fleet queries and role-protected administration using local Keycloak access tokens. Registry and notification owner APIs retain mutation and audit responsibilities. [Local monitoring](docs/monitoring.md) adds Prometheus, Grafana and sampled JSON logs. Future cloud architecture is documented; no cloud resources are provisioned.
 
 For the hybrid kind and Compose profile, see the [Kubernetes runbook](docs/kubernetes-runbook.md) and [scaling measurements](docs/evidence/scaling.md). Use one profile at a time.
 
@@ -53,4 +53,4 @@ make registry-down
 
 See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 13 and later stages require new permission.
+The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 14 and later stages require new permission.

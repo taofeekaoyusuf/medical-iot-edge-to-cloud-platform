@@ -2,9 +2,9 @@
 
 ## Approval and scope
 
-The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Stage 7 telemetry persistence, deduplication and commit receipts were subsequently approved. Stage 8 device health tracking and operational notifications are approved. Stage 9 authorized API work is approved. Stage 10 local monitoring is approved. Stage 11 local Compose packaging is approved. Stage 12 local Kubernetes deployment is approved. Cloud resources and Stage 13 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
+The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Stage 7 telemetry persistence, deduplication and commit receipts were subsequently approved. Stage 8 device health tracking and operational notifications are approved. Stage 9 authorized API work is approved. Stage 10 local monitoring is approved. Stage 11 local Compose packaging is approved. Stage 12 local Kubernetes deployment is approved. Stage 13 local experiments are approved. Cloud resources and Stage 14 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
 
-The [task checklist](todo.md) holds implementation tasks; T01–T19 are complete with evidence; subsequent tasks remain unchecked. Technical specifications live under [docs](../README.md). Defaults and SLOs are proposals, not measured capabilities.
+The [task checklist](todo.md) holds implementation tasks; T01–T22 are complete with evidence; subsequent tasks remain unchecked. Technical specifications live under [docs](../README.md). Defaults and SLOs are proposals, not measured capabilities.
 
 ## Intended stages, reasons and tools
 
@@ -22,7 +22,7 @@ The [task checklist](todo.md) holds implementation tasks; T01–T19 are complete
 | 10 | Add metrics and dashboards so bottlenecks and recovery are visible | Prometheus, Grafana, structured logging; T15–T16 | Completed locally, see [verification](../docs/evidence/stage10-monitoring.md) |
 | 11 | Package the complete repeatable local demonstration | Docker Compose, pinned images, local-only ports; T17 | Completed locally, see [verification](../docs/evidence/stage11-demo.md) |
 | 12 | Demonstrate scheduling and horizontal scaling locally | kind, Helm, Kubernetes probes/resources, metrics adapter where justified; T18–T19 | Hybrid worker deployment, see [measurements](../docs/evidence/scaling.md) |
-| 13 | Measure correctness, scale, security and failure recovery | Focused tests, load profiles, fault injection, restore drills; T20–T22 | Await permission |
+| 13 | Measure correctness, scale, security and failure recovery | Focused tests, load profiles, fault injection, restore drills; T20–T22 | [Measured local limits](../docs/evidence/stage13.md) |
 | 14 | Optionally implement and validate cloud support after a separate decision | Cloud adapter/IaC only after provider, costs and permissions are agreed; T23 | Deferred; not authorized |
 | 15 | Publish an accurate walkthrough and operational guide | Documentation, sanitized evidence and demo script; T24 | Await permission |
 
