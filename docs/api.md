@@ -11,7 +11,7 @@ uv sync --locked
 make api-up
 ```
 
-This applies the additive API migration, creates a read-only database role, generates private local credentials and a synthetic Keycloak realm, then starts the pinned Keycloak container. A first Keycloak startup can take a few minutes. The readiness command has a 180-second deadline. Existing realm data and keys remain in a named volume; realm import does not overwrite an existing realm.
+This applies the additive API migration, creates a read-only database role, generates private local credentials and a synthetic Keycloak realm, then starts the pinned Keycloak container. A first Keycloak startup can take a few minutes. The standalone discovery command has a 180-second window. Compose passes `--demo` for a 720-second window and a longer viewer-token timeout. Existing realm data and keys remain in a named volume; realm import does not overwrite an existing realm.
 
 Start each HTTP service in a separate terminal:
 
@@ -99,3 +99,7 @@ make api-down gateway-down broker-down registry-down
 Named identity/database/Redis volumes and private credentials remain intact. See [Stage 9 verification](evidence/stage9-api.md).
 
 Implementation references: [Keycloak OIDC endpoints](https://www.keycloak.org/securing-apps/oidc-layers), [Keycloak containers and realm import](https://www.keycloak.org/server/containers), [PyJWT validation API](https://pyjwt.readthedocs.io/en/stable/api.html).
+
+## API readiness and authentication
+
+The readiness endpoint checks SQL access and warms the same validated RSA signing-key cache used by the API. A cached set can satisfy readiness for up to five minutes even if the issuer later becomes unavailable. Readiness alone cannot prove that a new token can be issued. The demo checks a fresh viewer login and a protected read. Fetches use a fixed local issuer URL and a 12-second HTTP timeout. An expired set cannot authorize a request if refresh fails.

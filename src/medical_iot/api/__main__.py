@@ -13,13 +13,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("init", "wait", "token"))
     parser.add_argument("--role", choices=("viewer", "operator", "administrator"), default="viewer")
+    parser.add_argument("--demo", action="store_true", help="Allow slow local Docker startup")
     args = parser.parse_args()
     if args.action == "init":
         initialize()
         print("Local API configuration initialized; credentials remain ignored.")
     elif args.action == "wait":
-        deadline = time.monotonic() + 180
-        with httpx.Client(timeout=3, trust_env=False) as client:
+        deadline = time.monotonic() + (720 if args.demo else 180)
+        with httpx.Client(timeout=15 if args.demo else 3, trust_env=False) as client:
             while time.monotonic() < deadline:
                 try:
                     response = client.get(ISSUER + "/.well-known/openid-configuration")
@@ -31,7 +32,7 @@ def main():
                 time.sleep(1)
         raise SystemExit("Local OIDC issuer readiness timed out")
     else:
-        with httpx.Client(timeout=10, trust_env=False) as client:
+        with httpx.Client(timeout=90 if args.demo else 10, trust_env=False) as client:
             response = client.post(
                 ISSUER + "/protocol/openid-connect/token",
                 data=dict(

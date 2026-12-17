@@ -33,7 +33,7 @@ class Verifier:
         self.lock = threading.Lock()
 
     def download(self):
-        with httpx.Client(timeout=3, trust_env=False, follow_redirects=False) as client:
+        with httpx.Client(timeout=12, trust_env=False, follow_redirects=False) as client:
             with client.stream("GET", ISSUER + "/protocol/openid-connect/certs") as response:
                 response.raise_for_status()
                 raw = bytearray()
@@ -45,10 +45,19 @@ class Verifier:
 
                 return json.loads(raw)
 
+    def warm(self):
+        """Readiness and request authentication share validated keys and expiry."""
+        self._lookup(None)
+
     def key(self, kid):
+        if not isinstance(kid, str):
+            raise ApiError("INVALID_TOKEN", 401)
+        return self._lookup(kid)
+
+    def _lookup(self, kid):
         with self.lock:
             now = time.monotonic()
-            if now - self.loaded >= 300 or kid not in self.keys:
+            if now - self.loaded >= 300 or (kid is not None and kid not in self.keys):
                 if now - self.attempted < 5:
                     if now - self.loaded >= 300:
                         raise ApiError("IDENTITY_UNAVAILABLE", 503)
@@ -63,7 +72,11 @@ class Verifier:
                                 and raw.get("use") == "sig"
                             ):
                                 key = jwt.PyJWK.from_dict(raw).key
-                                if key.key_size >= 2048:
+                                if (
+                                    key.key_size >= 2048
+                                    and isinstance(raw.get("kid"), str)
+                                    and raw["kid"]
+                                ):
                                     keys[raw["kid"]] = key
                         if not keys:
                             raise ValueError("No signing keys")
@@ -77,6 +90,8 @@ class Verifier:
                         jwt.PyJWTError,
                     ) as exc:
                         raise ApiError("IDENTITY_UNAVAILABLE", 503) from exc
+            if kid is None:
+                return
             if kid not in self.keys:
                 raise ApiError("INVALID_TOKEN", 401)
             return self.keys[kid]

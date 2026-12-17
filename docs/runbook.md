@@ -19,6 +19,8 @@ docker ps --format 'table {{.Names}}\t{{.Ports}}'
 
 Check for conflicts on 15432, 18884, 18080, 18083, 19100, 19090 and 13000. Stop any previous project profile with its own shutdown command. If an unrelated process owns a port, leave it running and resolve the conflict before launching. Use a regular user and a trusted workstation. The demo exposes loopback ports and stores development credentials under ignored local paths.
 
+Before presenting, inspect `docker stats --no-stream` and reserve CPU and memory for the stack. If Docker itself stalls, address workstation load first. Use an idle Docker environment or coordinate with the owners of competing jobs. The launcher never pauses other projects. After startup, confirm all 16 services are healthy and smoke passes before injecting an outage. When several independent services become unhealthy together, check host saturation before changing credentials.
+
 ## Standalone Compose
 
 | Step | Command | Expected result |
@@ -26,7 +28,7 @@ Check for conflicts on 15432, 18884, 18080, 18083, 19100, 19090 and 13000. Stop 
 | Build and provision | `make demo-up` | Image built, schema migrated, broker policy reconciled, demo identity enrolled on first run |
 | Inspect | `make demo-status` | 16 healthy long-running services. The one-time volume initializer exits |
 | Prove progress | `make demo-smoke` | Fresh events, new receipts and updated health. Zero recovered is normal here |
-| Check dashboards | `uv run --locked python monitoring/verify.py` | All eight dashboard queries return numeric samples after several scrapes |
+| Check dashboards | `uv run --locked python monitoring/verify.py` | All eight dashboard queries return numeric samples after several scrapes. Grafana requests allow 60 seconds each |
 | Exercise an outage | `make demo-recover` | Pending IDs appear once in telemetry and leave the spool |
 | Check persistence | `make demo-restart` | After a successful smoke test, recreate the stack, find the stored event once and repeat smoke |
 | Stop | `make demo-down` | Demo containers and network removed. Persistent state retained |
@@ -35,14 +37,14 @@ The last two drills interrupt the synthetic workload. Run them individually. Aft
 
 ### If the first startup times out
 
-If startup ends with the message `Local OIDC issuer readiness timed out`, the 180-second discovery deadline elapsed. The issuer can still be building. Check its logs and wait for discovery without repeatedly rebuilding the stack.
+If startup ends with the message `Local OIDC issuer readiness timed out`, the Compose launcher's 720-second discovery window elapsed. The issuer can still be building. Check its logs and wait for discovery without repeatedly rebuilding the stack.
 
 ```sh
 docker logs --tail 30 medical-iot-stage11-oidc-1
-uv run --locked python -m medical_iot.api wait
+uv run --locked python -m medical_iot.api wait --demo
 ```
 
-Once discovery succeeds, rerun `make demo-up`, `make demo-status` and `make demo-smoke`. If discovery times out again, check `docker stats --no-stream` for CPU and memory pressure and look for issuer restart loops. Keep generated credentials and volumes together. A local discovery success can precede the first successful token request. The smoke check includes three token attempts.
+Once discovery succeeds, rerun `make demo-up`, `make demo-status` and `make demo-smoke`. If discovery times out again, check `docker stats --no-stream` for CPU and memory pressure and look for issuer restart loops. Keep generated credentials and volumes together. A local discovery success can precede the first successful token request. The demo allows three attempts with a 90-second HTTP timeout per token request. A demo API GET allows four attempts for network errors or HTTP 503 with six seconds between attempts. Access denials do not enter that retry loop. IDENTITY_UNAVAILABLE points to signing keys. DEPENDENCY_UNAVAILABLE indicates an underlying dependency error. Inspect issuer and database readiness before retrying.
 
 ## Hybrid Kubernetes exercise
 
@@ -91,7 +93,7 @@ Run `make kind-down` to uninstall workers, detach the node and stop Compose. The
 | Startup stalls at issuer discovery | `docker logs --tail 30 medical-iot-stage11-oidc-1` | Wait for Keycloak startup, rerun the same profile's startup, then smoke. Never publish credentials or tokens |
 | API unavailable | [Readiness](http://127.0.0.1:18083/health/ready) and service status | Restore unhealthy dependencies first. A protected device request without a token should be denied. Verify viewer access through smoke |
 | Viewer token timeout or HTTP 503 | Check issuer discovery, API and issuer logs, database availability and Docker load | Wait for dependencies to stabilize. Retry smoke before an outage drill. Report a failed check if the authenticated read still fails |
-| Read-only SQLite error during recovery | Confirm the processor restarted with `make demo-status`. Check spool ownership and Docker file sharing | Preserve the spool and any journal files. Avoid deleting pending events or broadening permissions. Repeat smoke and recovery only when access is stable |
+| Read-only SQLite error during recovery | Confirm the processor restarted with `make demo-status`. Check simulator status, Docker exec access, spool ownership and file sharing | Preserve the spool and any journal files. Avoid deleting pending events or broadening permissions. Repeat smoke and recovery only when access is stable |
 | Missing charts or CollectorDown | [Prometheus targets](http://127.0.0.1:19090/targets) and collector logs | Restore collection, wait several five-second scrapes, rerun panel verification. Missing samples cannot establish zero traffic |
 | DependencyDown or StreamPressure | [Alerts](http://127.0.0.1:19090/alerts), Redis and database health, processor logs | Restore dependencies, then consumers. Confirm falling depth and advancing receipts before increasing load. A failed Redis poll can hide pressure |
 | Telemetry appears but pending work grows | Relay logs, broker health and certificate dates | Check the [receipt path](telemetry.md) and [identity lifecycle](registry.md). For pending registry changes in standalone Compose use `make demo-reconcile`. This restarts the broker |

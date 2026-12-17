@@ -23,6 +23,8 @@ make demo-restart
 make demo-down
 ```
 
+The host runs a read-only SQLite observer inside the simulator container using Docker Compose exec. Each observation reads the receipt count and pending IDs in one transaction on the writer's filesystem. This avoids reading an active rollback journal through a separate host filesystem view. The simulator still owns writes. No Docker socket is mounted inside the container.
+
 The first command stops the processor, records new pending event IDs, restarts Redis and starts the processor again in a cleanup block. It checks that those IDs appear in telemetry without duplicates and leave the spool, that receipts advance and that health updates. Source replay can also deliver pending events. This scenario does not distinguish Redis persistence from replay.
 
 The second command requires a successful smoke run. It records an existing event, removes the project's containers and network, recreates the stack, verifies the same event still exists exactly once and runs another smoke test. Use demo-up after source changes to rebuild. The last command removes only this project's containers and network. Keep the named registry-data, redis-data, oidc-data and metrics volumes together with the ignored .local/stage11 directory containing generated credentials, configuration and SQLite spool. Removing one side can prevent subsequent startup.

@@ -13,8 +13,13 @@ CONFIG = ROOT / "demo/compose.yaml"
 LOCAL = WORK / ".local"
 
 
-def compose(*args):
-    subprocess.run(["docker", "compose", "-f", str(CONFIG), *args], check=True)
+def compose(*args, capture=False):
+    return subprocess.run(
+        ["docker", "compose", "-f", str(CONFIG), *args],
+        check=True,
+        stdout=subprocess.PIPE if capture else None,
+        timeout=60 if capture else None,
+    ).stdout
 
 
 def module(name, *args):
@@ -64,7 +69,7 @@ def up(*options):
         write_private(devices / (identity + ".pem"), cert.encode())
     compose("up", "-d", "broker", "redis", "oidc", "prometheus", "grafana")
     module("registry", "reconcile")
-    module("api", "wait")
+    module("api", "wait", "--demo")
     compose("up", "-d", "--wait", "--wait-timeout", "240", *options)
 
 
@@ -106,7 +111,7 @@ if __name__ == "__main__":
         if count != 1:
             raise SystemExit("Stored event failed persistence check")
         print("Stored event survived full recreation exactly once", flush=True)
-        module("api", "wait")
+        module("api", "wait", "--demo")
     elif action == "down":
         compose("down")
     elif action == "status":

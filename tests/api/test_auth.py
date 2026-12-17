@@ -104,3 +104,22 @@ def test_malformed_key_document_fails_closed(signing):  # noqa: F811
     with pytest.raises(ApiError) as error:
         Verifier(lambda: {"keys": ["invalid"]}).verify(token(key))
     assert error.value.status == 503
+
+
+def test_readiness_warms_verified_cache_but_never_uses_expired_keys(signing):
+    key, verifier = signing
+    verifier.warm()
+
+    def offline():
+        raise ValueError("issuer offline")
+
+    verifier.fetch = offline
+    assert verifier.verify(token(key)).rank == 1
+    verifier.loaded -= 301
+    verifier.attempted -= 6
+    with pytest.raises(ApiError) as error:
+        verifier.warm()
+    assert error.value.status == 503
+    with pytest.raises(ApiError) as error:
+        verifier.verify(token(key))
+    assert error.value.status == 503

@@ -223,11 +223,7 @@ def create_app(reader=None, verifier=None, owners=None):
     def ready():
         with reader.connect() as conn:
             conn.execute("SELECT 1 FROM registry.devices LIMIT 1")
-        try:
-            if not verifier.fetch().get("keys"):
-                raise ValueError("Missing issuer keys")
-        except (ValueError, TypeError, AttributeError) as exc:
-            raise ApiError("IDENTITY_UNAVAILABLE", 503) from exc
+        verifier.warm()
         return {"status": "ready"}
 
     return app

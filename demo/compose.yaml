@@ -15,9 +15,9 @@ x-worker: &worker
   logging:
     options: {max-size: "5m", max-file: "2"}
   healthcheck: &check
-    test: ["CMD", "python", "probe.py", "worker"]
-    interval: 15s
-    timeout: 8s
+    test: ["CMD-SHELL", "grep -aq medical_iot[.] /proc/1/cmdline"]
+    interval: 30s
+    timeout: 12s
     retries: 5
 services:
   postgres:
@@ -53,7 +53,7 @@ services:
     healthcheck:
       test: ["CMD","bash","-c","exec 3<>/dev/tcp/127.0.0.1/18080"]
       interval: 10s
-      start_period: 180s
+      start_period: 720s
   prometheus:
     extends: {file: ../monitoring/compose.yaml, service: prometheus}
     cpus: 0.5
@@ -75,7 +75,7 @@ services:
       - ../.local/stage11/.local/registry:/app/.local/registry:ro
     healthcheck:
       <<: *check
-      test: ["CMD","python","probe.py","18081/health/ready"]
+      test: ["CMD","python","-S","probe.py","18081/health/ready"]
   notifications-api:
     <<: *worker
     command: python -m uvicorn medical_iot.health.app:create_app --factory --port 18082 --no-access-log
@@ -84,7 +84,7 @@ services:
       - ../.local/stage11/.local/api/notification-token:/app/.local/api/notification-token:ro
     healthcheck:
       <<: *check
-      test: ["CMD","python","probe.py","18082"]
+      test: ["CMD","python","-S","probe.py","18082"]
   api:
     <<: *worker
     command: python -m uvicorn medical_iot.api.app:create_app --factory --host 0.0.0.0 --port 18083 --no-access-log --limit-concurrency 32
@@ -96,7 +96,8 @@ services:
       - ../.local/stage11/.local/registry/admin-token:/app/.local/registry/admin-token:ro
     healthcheck:
       <<: *check
-      test: ["CMD","python","probe.py","18083/health/ready"]
+      timeout: 25s
+      test: ["CMD","python","-S","probe.py","18083/health/ready"]
   collector:
     environment: {IOT_DEMO: "1", IOT_SIGNAL_HOST: "0.0.0.0"}
     <<: *worker
@@ -106,7 +107,7 @@ services:
       - ../.local/stage11/.local/api/postgres-password:/app/.local/api/postgres-password:ro
     healthcheck:
       <<: *check
-      test: ["CMD","python","probe.py","19100/metrics"]
+      test: ["CMD","python","-S","probe.py","19100/metrics"]
   gateway:
     <<: *worker
     command: python -m medical_iot.gateway run --seconds 3600

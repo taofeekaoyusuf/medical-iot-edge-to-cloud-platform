@@ -46,7 +46,7 @@ The collector polls Redis and PostgreSQL and receives sampled operational signal
 
 ## First run
 
-> **Live demo caveat** — The latest clean run started all 16 services, but authenticated reads and recovery did not pass. Review the [test record](docs/evidence/stage15.md) before presenting.
+> **[Live demo retest](docs/evidence/stage15.md)** — Smoke and recovery passed with CPU headroom. A repeat login timed out under heavy Kubernetes contention. Check [workstation load](docs/runbook.md#preflight) before presenting.
 
 On macOS with Docker Desktop running, Git, Make, uv and Python 3.14 available, use a fresh terminal. Initial downloads need network access.
 

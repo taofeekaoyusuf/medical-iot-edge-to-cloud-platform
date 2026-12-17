@@ -14,7 +14,7 @@ if target == "worker":
     ):
         sys.exit(1)
 elif "/" in target:
-    with urlopen("http://127.0.0.1:" + target, timeout=5) as response:
+    with urlopen("http://127.0.0.1:" + target, timeout=20) as response:
         sys.exit(response.status != 200)
 else:
     socket.create_connection(("127.0.0.1", int(target)), timeout=3).close()

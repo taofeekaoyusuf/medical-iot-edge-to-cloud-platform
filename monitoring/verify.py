@@ -11,7 +11,9 @@ from urllib.request import urlopen
 
 
 def get(path):
-    with urlopen("http://127.0.0.1:" + path, timeout=10) as response:
+    with urlopen(
+        "http://127.0.0.1:" + path, timeout=60 if path.startswith("13000/") else 10
+    ) as response:
         return json.load(response)
 
 
