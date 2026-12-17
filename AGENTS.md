@@ -2,7 +2,7 @@
 
 - Read the project README and applicable AGENTS.md before changing files.
 - Respect the user's approved scope. Explain proposed actions and obtain permission before starting each new stage; approval for a stage covers its described actions.
-- Stage 14 local optimization and live connection testing are approved. Obtain explicit permission before Stage 15 or any later stage.
+- Stage 15 documentation and publication are approved. Obtain permission for subsequent implementation or deployment.
 - Keep credentials, private keys, local environment files, generated data, and patient data out of Git.
 - Preserve existing files and user changes. Do not rename projects without permission.
 - Use short-lived work branches and focused commits. Review staged changes before committing.

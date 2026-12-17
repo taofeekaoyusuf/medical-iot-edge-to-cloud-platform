@@ -1,14 +1,69 @@
 # Medical IoT edge-to-cloud platform
 
-A staged Python platform for 25,000–50,000 simulated infusion pumps, with authenticated MQTT ingestion, asynchronous processing, device health, operational notifications, and an authorized API. All device data is synthetic; the project does not control real equipment or contain patient information.
+What happens to an infusion pump event when the network drops after delivery but before the device gets confirmation? This Python simulator keeps a local copy. When it retries, PostgreSQL recognizes the event and the platform can issue another receipt without recording a second measurement.
 
-**[Stage 14 measurements](docs/evidence/stage14.md)** verified 25,000 and 50,000 simultaneous mTLS pump connections across ten local Mosquitto brokers. The separate end-to-end Python delivery test reached 50 pumps. FastAPI exposes bounded fleet queries and role-protected administration using local Keycloak access tokens. Registry and notification owner APIs retain mutation and audit responsibilities. [Local monitoring](docs/monitoring.md) adds Prometheus, Grafana and sampled JSON logs. Future cloud architecture is documented; no cloud resources are provisioned.
+**Synthetic devices only.** Everything runs locally. No patient information, physical pump control or cloud account is involved.
 
-For the hybrid kind and Compose profile, see the [Kubernetes runbook](docs/kubernetes-runbook.md) and [scaling measurements](docs/evidence/scaling.md). Use one profile at a time.
+[Run the demo](docs/walkthrough.md) · [Operate and troubleshoot](docs/runbook.md) · [Review the measurements](docs/evidence/stage14.md) · [Explore the code](src/medical_iot)
 
-Start with the [Compose runbook](docs/demo.md) and [verification results](docs/evidence/stage11-demo.md). Run `make demo-up`, `make demo-smoke` and `make demo-down` from the repository root. Stop this stack before using the separate development harnesses below.
+## What was measured
+
+| Workload | Result | Scope |
+|---|---|---|
+| [Live MQTT](docs/evidence/stage14.md) | 50,000 simultaneous mTLS clients for over 80 seconds | Ten local Mosquitto brokers, Go probes, three rounds and a final ping per client |
+| [Python delivery](docs/evidence/stage14.md) | 270 original events reconciled across four runs with 27 repeat sends | Up to 50 pumps per run. At 50 healthy pumps, receipt drain fell from 10.02 to 2.41 seconds |
+| [Kubernetes](docs/evidence/scaling.md) | One, two and four processors, plus pod replacement | Single-node kind, duplicate workload for one identity |
+| [Compose](docs/demo.md) | One pump from certificate enrollment to authenticated API reads | The quickest way to inspect the whole application |
+
+**Open performance question** — Can the full pipeline sustain the target event rate? The 50,000-client test measured broker connections. In the 50-pump delivery run, p95 from gateway receipt to database timestamp was 2.12 seconds, above the two-second target.
+
+## How the local platform fits together
+
+```mermaid
+flowchart TB
+    Pump["Python pump and local spool"] <-->|"mTLS and MQTT"| Broker["Mosquitto"]
+    Registry["Device registry"] -->|Broker policy| Broker
+    Broker --> Gateway["Gateway"]
+    Gateway -->|Check identity| DB[("PostgreSQL")]
+    Gateway --> Streams[("Redis Streams")]
+    Streams --> Processor["Telemetry processor"]
+    Processor -->|Event and outbox| DB
+    DB --> Relay["Outbox relay"]
+    Relay -->|Commit receipts| Broker
+    Relay -->|Domain events| Streams
+    Streams --> Health["Health worker"]
+    Health -->|Snapshots and transitions| DB
+    DB --> Notify["Incident worker"]
+    Notify -->|Incidents| DB
+    Keycloak["Keycloak"] -->|Signing keys| API["FastAPI"]
+    API -->|Read views| DB
+    API -->|Administration| Owners["Registry and notification APIs"]
+    Owners --> DB
+    Collector["Collector"] --> Prometheus --> Grafana
+```
+
+The collector polls Redis and PostgreSQL and receives sampled operational signals from services. The [walkthrough](docs/walkthrough.md) follows one event across the acknowledgement boundaries. The [runbook](docs/runbook.md) shows which processes move into Kubernetes.
+
+## First run
+
+> **Live demo caveat** — The latest clean run started all 16 services, but authenticated reads and recovery did not pass. Review the [test record](docs/evidence/stage15.md) before presenting.
+
+On macOS with Docker Desktop running, Git, Make, uv and Python 3.14 available, use a fresh terminal. Initial downloads need network access.
+
+```sh
+git clone --branch docs/stage-15-walkthrough https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform.git
+cd medical-iot-edge-to-cloud-platform
+uv sync --locked
+make demo-up
+make demo-status
+make demo-smoke
+```
+
+If issuer discovery times out, follow the [cold start steps](docs/runbook.md#if-the-first-startup-times-out). Look for fresh telemetry, advancing receipts and updated health. Open [Grafana](http://127.0.0.1:13000/d/iot-local) after several scrapes. Finish with `make demo-down` to keep persistent data. Use one profile at a time.
 
 ## Read the design
+
+[Walkthrough verification](docs/evidence/stage15.md) · [Earlier test and recovery results](docs/evidence/stage13.md)
 
 | Document | What it explains |
 |---|---|
@@ -34,7 +89,7 @@ Start with the [Compose runbook](docs/demo.md) and [verification results](docs/e
 | [Architecture decisions](docs/decisions/0001-platform-boundaries.md) | Rationale, alternatives, and consequences |
 | [Source notes](docs/sources.md) | Official documentation used to check technical constraints |
 
-## Getting started
+## Separate development checks
 
 Install the locked development environment and run the local checks:
 
@@ -51,6 +106,6 @@ make broker-down
 make registry-down
 ```
 
-See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback. Architecture diagrams describe the eventual platform, not completed capabilities.
+See [development](docs/development.md) for prerequisites, scaffold startup and experiment commands. Stage 3 has a separate plaintext feasibility harness; Stage 4 has its own mutual-TLS broker. Both bind only to loopback.
 
-The repository is public under [taofeekaoyusuf](https://github.com/taofeekaoyusuf/medical-iot-edge-to-cloud-platform), and is linked from [MyPortfolioProjects](https://github.com/taofeekaoyusuf/MyPortfolioProjects) as a submodule. See [AGENTS.md](AGENTS.md) for project rules. Stage 15 and later stages require new permission.
+[Portfolio repository](https://github.com/taofeekaoyusuf/MyPortfolioProjects/tree/docs/stage-15-walkthrough) · [Contributor instructions](AGENTS.md)
