@@ -62,3 +62,5 @@ Stage 3 adds executable contract tests supporting part of AC-02, and small plain
 Stage 8 adds deterministic health ordering, heartbeat expiry, battery hysteresis and transactional incident tests supporting AC-06 and AC-13; see [health evidence](evidence/stage8-health.md). Fleet-scale latency and availability targets remain unverified.
 
 Stage 9 API and owner-service evidence is recorded in [API verification](evidence/stage9-api.md). This does not establish AC-07 API latency under fleet load.
+
+[Stage 14](evidence/stage14.md) verifies AC-18 connection counts at 25,000 and 50,000 across ten brokers. Sustained fleet telemetry, full-stack latency and availability at those sizes remain open.

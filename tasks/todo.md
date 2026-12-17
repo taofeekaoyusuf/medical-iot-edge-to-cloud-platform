@@ -1,6 +1,6 @@
 # Implementation checklist
 
-Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) Stage 11 (T17) Stage 12 (T18–T19) and Stage 13 (T20–T22) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
+Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T07) Stage 6 (T08) Stage 7 (T09–T10) Stage 8 (T11–T12) Stage 9 (T13–T14) Stage 10 (T15–T16) Stage 11 (T17) Stage 12 (T18–T19) Stage 13 (T20–T22) and Stage 14 (T23) are complete. Later implementation tasks require stage approval. Paths below were illustrative; actual Stage 3 modules use `src/medical_iot/` and `experiments/`. T03 was split into acknowledgement-adapter and resource-profile slices.
 
 ## Stage 2 documentation review
 
@@ -334,19 +334,9 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 **Checkpoint after T22:** Review evidence, unresolved failures and the next stage scope with the user. Do not cross a stage boundary without permission.
 
-## T23: Optional cloud implementation plan
+## T23: Local performance and capacity
 
-- [ ] Implement after permission.
-
-**Reason:** Turn cloud reference architecture into separately approved work only if requested.
-
-**Tools:** Selected provider documentation and future IaC. **Dependencies:** T22 plus explicit cloud approval. **Scope:** 1–4 proposed files.
-
-**Likely files:** docs/cloud-implementation-plan.md; docs/cloud-cost-estimate.md.
-
-**Acceptance:** Provider/cost/quotas selected; new bounded implementation tasks and deployment gate documented.
-
-**Verification:** Review plan and cost assumptions before any resource creation.
+- [x] Reuse worker sessions, compare delivery and recovery, verify simultaneous mTLS clients at 25k and 50k with independent observers. See [Stage 14](../docs/evidence/stage14.md) for reproduction and limits. Cloud work remains deferred.
 
 ## T24: Portfolio walkthrough
 
@@ -354,7 +344,7 @@ Stage 2 documentation, Stage 3 (T01–T03), Stage 4 (T04–T05) Stage 5 (T06–T
 
 **Reason:** Explain only implemented and verified capabilities.
 
-**Tools:** Markdown and sanitized evidence. **Dependencies:** T22; T23 not required. **Scope:** 1–4 proposed files.
+**Tools:** Markdown and sanitized evidence. **Dependencies:** T22 and T23. **Scope:** 1–4 proposed files.
 
 **Likely files:** README.md; docs/demo.md; docs/runbook.md; docs/limitations.md.
 

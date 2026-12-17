@@ -10,14 +10,39 @@ from medical_iot.gateway.validation import observation
 from medical_iot.monitoring import report
 
 
+class RegistryReader:
+    """One sequential gateway session. Never cache device status."""
+
+    def __init__(self):
+        self.connection = None
+
+    async def close(self):
+        if self.connection is not None:
+            await self.connection.close()
+            self.connection = None
+
+    async def __call__(self, identity):
+        if self.connection is None or self.connection.closed:
+            self.connection = await psycopg.AsyncConnection.connect(registry_url(), autocommit=True)
+        try:
+            return await lookup(self.connection, identity)
+        except psycopg.Error:
+            await self.close()
+            raise
+
+
 async def registered(identity: str) -> bool:
     # One short, bounded read per packet; no stale authorization cache.
     async with await psycopg.AsyncConnection.connect(registry_url()) as connection:
-        cursor = await connection.execute(
-            "SELECT status FROM registry.devices WHERE device_id=%s", (identity,)
-        )
-        row = await cursor.fetchone()
-        return row is not None and row[0] in ("active", "rotating")
+        return await lookup(connection, identity)
+
+
+async def lookup(connection, identity):
+    cursor = await connection.execute(
+        "SELECT status FROM registry.devices WHERE device_id=%s", (identity,)
+    )
+    row = await cursor.fetchone()
+    return row is not None and row[0] in ("active", "rotating")
 
 
 class Admission:

@@ -7,7 +7,7 @@ import random
 import psycopg
 from redis.exceptions import RedisError
 
-from medical_iot.gateway.admission import Admission
+from medical_iot.gateway.admission import Admission, RegistryReader
 from medical_iot.gateway.local import redis_client
 from medical_iot.gateway.mqtt import GatewaySession
 from medical_iot.gateway.streams import BufferFull, StreamBuffer
@@ -16,7 +16,10 @@ from medical_iot.gateway.streams import BufferFull, StreamBuffer
 class Gateway:
     def __init__(self, buffer=None):
         self.client = None if buffer is not None else redis_client()
-        self.admission = Admission(buffer if buffer is not None else StreamBuffer(self.client))
+        self.reader = RegistryReader()
+        self.admission = Admission(
+            buffer if buffer is not None else StreamBuffer(self.client), self.reader
+        )
         self.session = None
         self.connections = 0
         self.retries = 0
@@ -68,6 +71,7 @@ class Gateway:
                         )
                     )
         finally:
+            await self.reader.close()
             if self.client is not None:
                 await self.client.aclose()
         return {

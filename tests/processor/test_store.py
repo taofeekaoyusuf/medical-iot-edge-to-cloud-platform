@@ -137,3 +137,44 @@ def test_committed_duplicate_keeps_original_outcome_after_disable(registered, re
         assert store.process({**item, "payload": json.dumps(changed)}) == "DEVICE_DISABLED"
     finally:
         reconcile(registry)
+
+
+def test_worker_session_rolls_back_and_reopens():
+    store = Store(postgres_url(), reuse=True)
+    try:
+        with pytest.raises(ValueError), store.connect() as first:
+            first.execute("SET application_name = 'rollback_probe'")
+            raise ValueError("abort")
+        with store.connect() as second:
+            assert first is second
+            assert second.execute("SHOW application_name").fetchone()["application_name"] != (
+                "rollback_probe"
+            )
+        second.close()
+        with store.connect() as third:
+            assert third is not second
+            third.execute("SELECT 1")
+    finally:
+        store.close()
+    assert third.closed
+
+
+def test_reused_reader_sees_disable(registered, registry):  # noqa: F811
+    import asyncio
+
+    from medical_iot.gateway.admission import RegistryReader
+
+    async def verify():
+        reader = RegistryReader()
+        try:
+            assert await reader(registered)
+            session = reader.connection
+            registry.submit("disable", registered, {"reason": "Reader test"}, str(uuid4()))
+            assert not await reader(registered)
+            assert reader.connection is session
+        finally:
+            await reader.close()
+        assert session.closed
+
+    asyncio.run(verify())
+    reconcile(registry)

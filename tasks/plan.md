@@ -2,7 +2,7 @@
 
 ## Approval and scope
 
-The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Stage 7 telemetry persistence, deduplication and commit receipts were subsequently approved. Stage 8 device health tracking and operational notifications are approved. Stage 9 authorized API work is approved. Stage 10 local monitoring is approved. Stage 11 local Compose packaging is approved. Stage 12 local Kubernetes deployment is approved. Stage 13 local experiments are approved. Cloud resources and Stage 14 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
+The user approved Stage 2 documentation including both local and future cloud architecture. The user subsequently approved Stage 3: the Python foundation, shared event validation and a bounded local MQTT test harness. Stage 4 local registry and certificate lifecycle implementation was subsequently approved. Stage 5 deterministic simulator and source spool were subsequently approved. Stage 6 gateway validation and Redis buffering were subsequently approved. Stage 7 telemetry persistence, deduplication and commit receipts were subsequently approved. Stage 8 device health tracking and operational notifications are approved. Stage 9 authorized API work is approved. Stage 10 local monitoring is approved. Stage 11 local Compose packaging is approved. Stage 12 local Kubernetes deployment is approved. Stage 13 local experiments are approved. Stage 14 local optimization is approved. Cloud resources and Stage 15 onward remain unapproved. Each later stage requires a concrete action summary and explicit permission before execution. Stage 1 environment/repository work is complete.
 
 The [task checklist](todo.md) holds implementation tasks; T01–T22 are complete with evidence; subsequent tasks remain unchecked. Technical specifications live under [docs](../README.md). Defaults and SLOs are proposals, not measured capabilities.
 
@@ -23,7 +23,7 @@ The [task checklist](todo.md) holds implementation tasks; T01–T22 are complete
 | 11 | Package the complete repeatable local demonstration | Docker Compose, pinned images, local-only ports; T17 | Completed locally, see [verification](../docs/evidence/stage11-demo.md) |
 | 12 | Demonstrate scheduling and horizontal scaling locally | kind, Helm, Kubernetes probes/resources, metrics adapter where justified; T18–T19 | Hybrid worker deployment, see [measurements](../docs/evidence/scaling.md) |
 | 13 | Measure correctness, scale, security and failure recovery | Focused tests, load profiles, fault injection, restore drills; T20–T22 | [Measured local limits](../docs/evidence/stage13.md) |
-| 14 | Optionally implement and validate cloud support after a separate decision | Cloud adapter/IaC only after provider, costs and permissions are agreed; T23 | Deferred; not authorized |
+| 14 | Optimize local delivery and verify live MQTT capacity | Python, PostgreSQL, Go and Mosquitto, T23 | [Results](../docs/evidence/stage14.md) |
 | 15 | Publish an accurate walkthrough and operational guide | Documentation, sanitized evidence and demo script; T24 | Await permission |
 
 A small test-only dependency harness may be added in an approved early implementation stage; the full user-facing Compose stack remains Stage 11. This avoids pretending integration tests can run without their dependencies.
@@ -42,8 +42,7 @@ flowchart LR
   OBS --> LOCAL[T17 Full local stack]
   LOCAL --> KUBE[T18-T19 Local Kubernetes]
   KUBE --> EVIDENCE[T20-T22 Validation]
-  EVIDENCE --> DOC[T24 Walkthrough]
-  EVIDENCE -. separate approval .-> CLOUD[T23 Optional cloud implementation]
+  EVIDENCE --> SCALE[T23 Local capacity] --> DOC[T24 Walkthrough]
 ```
 
 Checkpoints follow each meaningful slice. Stage boundaries are permission gates even if dependencies are already satisfied. No stage automatically authorizes the next.

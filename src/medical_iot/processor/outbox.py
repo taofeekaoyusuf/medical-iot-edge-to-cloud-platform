@@ -6,8 +6,8 @@ from medical_iot.processor.store import Store
 
 
 class Outbox:
-    def __init__(self, url):
-        self.store = Store(url)
+    def __init__(self, url, *, reuse=False):
+        self.store = Store(url, reuse=reuse)
 
     def claim(self, *, device_id=None, limit=10):
         if not 1 <= limit <= 10:

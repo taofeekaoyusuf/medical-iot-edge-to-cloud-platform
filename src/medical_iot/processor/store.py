@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+from contextlib import contextmanager
 from datetime import UTC, datetime
+from threading import Lock
 
 import psycopg
 from psycopg.rows import dict_row
@@ -68,10 +70,38 @@ def intent(conn, kind, identity, event_id, digest, payload, *, repeat=False):
 
 
 class Store:
-    def __init__(self, url):
+    def __init__(self, url, *, reuse=False):
         self.url = url
 
+        self._reuse = reuse
+        self._lock = Lock()
+        self._session = None
+
     def connect(self):
+        return self._transaction() if self._reuse else self._open()
+
+    def close(self):
+        with self._lock:
+            if self._session is not None:
+                self._session.close()
+                self._session = None
+
+    @contextmanager
+    def _transaction(self):
+        # A cancelled to_thread call may still be running during shutdown.
+        # Keep the transaction and connection lifecycle under the same lock.
+        with self._lock:
+            if self._session is None or self._session.closed:
+                self._session = self._open()
+                self._session.autocommit = True
+            try:
+                with self._session.transaction():
+                    yield self._session
+            except psycopg.Error:
+                self._session.close()
+                raise
+
+    def _open(self):
         return psycopg.connect(
             self.url,
             row_factory=dict_row,

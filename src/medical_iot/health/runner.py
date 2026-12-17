@@ -18,8 +18,8 @@ async def run(action, seconds=60):
     deadline = loop.time() + seconds
     counts = dict(processed=0, retries=0, invalid=0, swept=0)
     client = redis_client() if action == "consume" else None
-    store = Store(postgres_url()) if client is not None else None
-    incidents = Incidents(postgres_url("notifications")) if client is None else None
+    store = Store(postgres_url(), reuse=True) if client is not None else None
+    incidents = Incidents(postgres_url("notifications"), reuse=True) if client is None else None
     consumers = (
         [
             Consumer(client, store, stream=stream, group="health-v1", block_ms=None)
@@ -73,6 +73,7 @@ async def run(action, seconds=60):
                     )
                 )
     finally:
+        await asyncio.to_thread((store or incidents).close)
         if client is not None:
             await client.aclose()
     return counts

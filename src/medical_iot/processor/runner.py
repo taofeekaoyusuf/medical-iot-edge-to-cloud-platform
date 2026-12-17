@@ -33,8 +33,9 @@ async def run(action, seconds=60):
     client = redis_client("processor" if action == "consume" else "relay")
     counts = {"processed": 0, "retries": 0}
     publisher = None
-    consumer = Consumer(client, Store(postgres_url())) if action == "consume" else None
-    outbox = Outbox(postgres_url("relay")) if action == "relay" else None
+    store = Store(postgres_url(), reuse=True) if action == "consume" else None
+    consumer = Consumer(client, store) if store else None
+    outbox = Outbox(postgres_url("relay"), reuse=True) if action == "relay" else None
     failures = 0
     try:
         while loop.time() < deadline:
@@ -77,5 +78,6 @@ async def run(action, seconds=60):
     finally:
         if publisher is not None:
             await asyncio.to_thread(publisher.close)
+        await asyncio.to_thread((store or outbox.store).close)
         await client.aclose()
     return counts
